@@ -1,7 +1,7 @@
 name: BIZBIR verification
 on:
   push:
-    branches: [foundation/react-stack]
+    branches: [foundation/react-stack, 'design/**']
   workflow_dispatch:
 permissions:
   contents: read
