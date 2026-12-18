@@ -1,0 +1,34 @@
+name: BIZBIR verification
+on:
+  push:
+    branches: [foundation/react-stack]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          BIZBIR_VISUAL_LOG: '1'
+      - name: Browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bizbir-browser-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
