@@ -9,3 +9,7 @@
 Next: run package installation/typecheck/test, verify mobile visual and interactions, then CR-003 room/session integration and CR-004 result workflow. Do not merge until checks run.
 
 Unapproved demo metadata comes from prototype/reference drafts, not a finalized GDD. Competitive eligibility is provisional (Chess only); other modes await game contracts. Sheet has close/Escape/backdrop dismissal; swipe gesture and physical-device testing remain pending.
+
+
+## CR-003 visual QA
+Run #1 (50314823364): install, typecheck, unit tests, build, 2 browser tests passed. Run #2 (50315543436): six screens captured and inspected; audit locator failed at browse heading. Visual corrections documented in docs/VISUAL_QA.md. Rerun required; no final visual approval yet.
