@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Play, Shuffle, Users, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
+import { GameArt, GameCard, GameRow, EmptyState, PageHeader, Section, Sheet, ModeLabel } from '../../components/ui'
+import { eligibleGames, gameById, gameMeta, parseMode, recommendGames, type GameId } from '../../domain/games'
+import { useAppStore } from '../../data/store'
+export type OpenModes=(gameId?:GameId)=>void
+const categories=['Barchasi','Jamoaviy','So‘z o‘yinlari','Mantiqiy','Strategik']
+export function Home({openModes}:{openModes:OpenModes}) {
+ const rooms=useAppStore(s=>s.rooms), results=useAppStore(s=>s.results)
+ const active=rooms.find(r=>r.status==='waiting'||r.status==='started')
+ const rec=recommendGames({},results.map(r=>r.gameId))
+ return <><PageHeader title="Bosh sahifa"><Link className="avatar" to="/profile" aria-label="Profil">D</Link></PageHeader>
+ <button type="button" className="primary" onClick={()=>openModes()}><Play size={19} fill="currentColor" aria-hidden="true"/>O‘yinni boshlash<ChevronRight className="primary-trail" size={18} aria-hidden="true"/></button>
+ <div className="quick-modes"><Link className="quick-mode" to="/games?mode=friends"><Users aria-hidden="true"/><div><strong>Do‘stlar bilan</strong><span>Xona ochish</span></div></Link><Link className="quick-mode" to="/games?mode=random"><Shuffle aria-hidden="true"/><div><strong>Tasodifiy o‘yin</strong><span>Tezkor qidiruv</span></div></Link></div>
+ {active?<Section title="Davom etayotgan o‘yin"><Link to={`/room/${active.id}`} className="list-row single-row"><GameArt id={active.gameId} className="thumb"/><div className="row-main"><strong>{gameById(active.gameId)?.title}</strong><span>{active.participants.length}/{active.playerLimit} o‘yinchi · {active.status==='waiting'?'Kutilmoqda':'Jarayonda'}</span></div><span className="row-action">Kirish</span></Link></Section>:null}
+ <Section title={results.length?'Tavsiya etilgan o‘yinlar':'Boshlash uchun o‘yinlar'} action={<Link className="text-link" to="/games">Barchasi <ArrowRight size={15} aria-hidden="true"/></Link>}><div className="game-grid">{rec.map(g=><GameCard key={g.id} game={g}/>)}</div></Section>
+ {results.length?<Section title="Oxirgi natijalar" action={<Link className="text-link" to="/rank">Reyting <ArrowRight size={15} aria-hidden="true"/></Link>}><div className="list">{results.slice(0,2).map(r=><Link key={r.id} className="list-row" to={`/result/${r.id}`}><GameArt id={r.gameId} className="thumb"/><div className="row-main"><strong>{gameById(r.gameId)?.title}</strong><span>{r.demo?'Demo natija':'Yakunlandi'}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></Section>:null}
+ </>
+}
+export function Catalog() {
+ const [params,setParams]=useSearchParams(), mode=parseMode(params.get('mode')),q=params.get('q')??'', category=params.get('category')??'Barchasi',groupSize=Number(params.get('players'))||undefined,maxMinutes=Number(params.get('duration'))||undefined
+ const [filters,setFilters]=useState(false), results=useAppStore(s=>s.results)
+ const ctx={mode,groupSize,maxMinutes}
+ const candidates=eligibleGames(ctx).filter(g=>(category==='Barchasi'||g.category===category)&&(!q||`${g.title} ${g.description}`.toLocaleLowerCase('uz').includes(q.trim().toLocaleLowerCase('uz'))))
+ const rec=recommendGames(ctx,results.map(r=>r.gameId),2)
+ function update(key:string,value:string){const next=new URLSearchParams(params);if(value)next.set(key,value);else next.delete(key);setParams(next,{replace:true})}
+ return <><PageHeader title={mode?'O‘yin tanlang':'O‘yinlar'} back={mode?'/':undefined}><button type="button" className="icon-btn" aria-label="Filtrlar" onClick={()=>setFilters(true)}><SlidersHorizontal aria-hidden="true"/></button></PageHeader>{mode?<ModeLabel mode={mode}/>:null}
+ <div className="search-wrap"><Search size={20} aria-hidden="true"/><input aria-label="O‘yinlarni qidirish" name="search" autoComplete="off" type="search" placeholder="O‘yinlarni qidirish…" value={q} onChange={e=>update('q',e.target.value)}/></div>
+ <div className="chips" aria-label="Kategoriyalar">{categories.map(c=><button type="button" key={c} className="chip" aria-pressed={category===c} onClick={()=>update('category',c==='Barchasi'?'':c)}>{c}</button>)}</div>
+ {!q&&category==='Barchasi'&&rec.length?<Section title={results.length?'Siz uchun':'Boshlash uchun'}><div className="game-grid">{rec.map(g=><GameCard key={g.id} game={g} mode={mode}/>)}</div></Section>:null}
+ <Section title="Barcha o‘yinlar"><p className="muted">O‘yin parametrlari dastlabki — GDD tasdiqlanishi kutilmoqda.</p>{candidates.length?<div className="list">{candidates.map(g=><GameRow key={g.id} game={g} mode={mode}/>)}</div>:<EmptyState title="Mos o‘yin topilmadi"><button type="button" className="secondary" onClick={()=>{const next=new URLSearchParams();if(mode)next.set('mode',mode);setParams(next,{replace:true})}}>Filtrlarni tozalash</button></EmptyState>}</Section>
+ {filters?<Sheet title="Filtrlar" onClose={()=>setFilters(false)}><label className="field">O‘yinchilar soni<select value={groupSize??''} name="players" onChange={e=>update('players',e.target.value)}><option value="">Barchasi</option>{Array.from({length:11},(_,i)=>i+2).map(n=><option key={n} value={n}>{n} o‘yinchi</option>)}</select></label><label className="field">Maksimal davomiylik<select value={maxMinutes??''} name="duration" onChange={e=>update('duration',e.target.value)}><option value="">Cheklovsiz</option>{[10,15,30].map(n=><option key={n} value={n}>{n} daqiqa</option>)}</select></label><button type="button" className="primary" onClick={()=>setFilters(false)}>Natijalarni ko‘rish</button></Sheet>:null}</>
+}
+export function GameDetails({openModes}:{openModes:OpenModes}) {
+ const {id}=useParams(), [params]=useSearchParams(), mode=parseMode(params.get('mode')),game=gameById(id);const [rules,setRules]=useState(false)
+ if(!game)return <><PageHeader title="O‘yin topilmadi" back="/games"/><EmptyState title="Bu o‘yin katalogda mavjud emas"><Link className="secondary" to="/games">O‘yinlar</Link></EmptyState></>
+ return <><PageHeader title="O‘yin haqida" back={mode?`/games?mode=${mode}`:'/games'}/>{mode?<ModeLabel mode={mode}/>:null}<GameArt id={game.id} className="hero-art"/><h2 className="game-title">{game.title}</h2><p className="muted">{game.description}</p><div className="meta">{gameMeta(game)} · {game.category}</div><Section title="Qanday o‘ynaladi?"><ol className="rules">{game.rules.map(r=><li key={r}>{r}</li>)}</ol></Section><p className="small-note">Qoidalar va parametrlar dastlabki loyiha uchun.</p><div className="action-stack">{mode&&game.modes.includes(mode)?<Link className="primary" to={mode==='friends'?`/room/new/${game.id}`:`/match/${game.id}?mode=${mode}`}><Play fill="currentColor" size={18} aria-hidden="true"/>O‘yinni boshlash</Link>:<button type="button" className="primary" onClick={()=>openModes(game.id)}><Play fill="currentColor" size={18} aria-hidden="true"/>O‘yinni boshlash</button>}<button type="button" className="secondary" onClick={()=>setRules(true)}>Batafsil qoidalar</button></div>{rules?<Sheet title="Batafsil qoidalar" onClose={()=>setRules(false)}><ol className="rules">{game.rules.map(r=><li key={r}>{r}</li>)}</ol><p className="muted">Yakuniy qoidalar o‘yin sinovidan so‘ng tasdiqlanadi.</p><button className="primary" type="button" onClick={()=>setRules(false)}>Tushunarli</button></Sheet>:null}</>
+}

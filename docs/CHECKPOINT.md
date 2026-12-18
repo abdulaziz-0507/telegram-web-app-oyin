@@ -1,18 +1,11 @@
-# BIZBIR checkpoint — foundation
+# BIZBIR checkpoint — CR-001/002 first vertical slice
 
-- FROZEN: v0.1 HTML, 3,522 lines, 151,923 UTF-8 bytes; original file committed first.
-- FOUNDATION: React/Vite/TypeScript shell and dependency manifest; NOT MIGRATED.
-- DISCOVERED: Skill shortlist; not installed or fully audited.
-- NOT RUN: npm install, lockfile, build, tests, real browser QA, Telegram Mini App device QA.
+- FROZEN: original v0.1 HTML, unchanged.
+- IMPLEMENTED: typed game/room/session/result contracts, context eligibility, versioned validated local storage, idempotent result helper, React Home/catalog/details, mode sheet, room setup/lobby, profile/history and leaderboard empty state.
+- PENDING: game engines, real matchmaking, Telegram auth/deep links, Group and Room full integration, result workflow connection, suggestions, global states, server API, production ranking, missing screens. The new app is a partial migration; baseline remains complete design evidence.
+- NOT RUN: npm install, build, unit tests, browser/visual accessibility or real Telegram testing. Test specs are written, not passed.
+- Skill work: see docs/SKILL_APPLICATION_LOG.md.
 
-## Controlled sequence
-1. CR-001 shared state and typed data model.
-2. CR-002 navigation & context.
-3. CR-003 room/group/session model and validation.
-4. CR-004 result idempotency, history and derived statistics.
-5. CR-005 recommendation eligibility and ranking.
-6. CR-006/007 game logic, CR-008 chess rules.
-7. CR-009 matchmaking; CR-010 missing screens.
-8. CR-011 persistence/settings; CR-012 visual/accessibility refinement; CR-013 regression.
+Next: run package installation/typecheck/test, verify mobile visual and interactions, then CR-003 room/session integration and CR-004 result workflow. Do not merge until checks run.
 
-This is a scaffold, not an implementation of the full audit backlog. Await user's next change request.
+Unapproved demo metadata comes from prototype/reference drafts, not a finalized GDD. Competitive eligibility is provisional (Chess only); other modes await game contracts. Sheet has close/Escape/backdrop dismissal; swipe gesture and physical-device testing remain pending.

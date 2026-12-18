@@ -1,0 +1,24 @@
+import { type ReactNode, useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { ChevronLeft, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { Game, GameId, PlayMode } from '../domain/games'
+import { gameMeta, modeLabels } from '../domain/games'
+import { useAppStore } from '../data/store'
+export function PageHeader({title,children,back}:{title:string;children?:ReactNode;back?:string}) {
+ return <header className="page-head">{back?<Link className="icon-btn" to={back} aria-label="Orqaga"><ChevronLeft aria-hidden="true"/></Link>:null}<h1>{title}</h1>{children}</header>
+}
+export function Section({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}) {return <section className="section"><div className="section-head"><h2>{title}</h2>{action}</div>{children}</section>}
+export function GameArt({id,className=''}:{id:GameId;className?:string}) {return <img className={`game-art ${className}`} src={`/games/${id}.svg`} alt="" width={320} height={180} decoding="async"/>}
+export function gamePath(id:GameId,mode?:PlayMode){return `/game/${id}${mode?`?mode=${mode}`:''}`}
+export function GameCard({game,mode}:{game:Game;mode?:PlayMode}) {return <Link to={gamePath(game.id,mode)} className="game-card"><GameArt id={game.id}/><div className="game-card-copy"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div></Link>}
+export function GameRow({game,mode}:{game:Game;mode?:PlayMode}) {return <Link to={gamePath(game.id,mode)} className="list-row"><GameArt id={game.id} className="thumb"/><div className="row-main"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div><span aria-hidden="true">›</span></Link>}
+export function EmptyState({title,children}:{title:string;children?:ReactNode}) {return <div className="empty-state"><strong>{title}</strong>{children}</div>}
+export function Sheet({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
+ const ref=useRef<HTMLDialogElement>(null);const systemReduced=useReducedMotion();const appReduced=useAppStore(s=>s.preferences.reducedMotion);const reduced=systemReduced||appReduced
+ useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
+ return <dialog ref={ref} className="sheet-dialog" aria-labelledby="sheet-title" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <motion.div className="sheet-panel" initial={reduced?false:{y:26,opacity:0}} animate={{y:0,opacity:1}} transition={{duration:reduced?0:0.22,ease:[0.2,0.9,0.3,1]}}><div className="grabber" aria-hidden="true"/><div className="sheet-head"><h2 id="sheet-title">{title}</h2><button type="button" className="icon-btn" aria-label="Yopish" onClick={onClose}><X aria-hidden="true"/></button></div>{children}</motion.div>
+ </dialog>
+}
+export function ModeLabel({mode}:{mode:PlayMode}){return <p className="context-label">{modeLabels[mode]}</p>}
