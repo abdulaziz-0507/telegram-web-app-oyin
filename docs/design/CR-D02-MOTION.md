@@ -12,3 +12,6 @@ Base: verified CR-D01. References unchanged. Source: official Motion documentati
 
 ## Verification
 Unit: policy and duration budget. Browser: 320px/430px responsive paths; footer viewport anchoring, no route transform, search DOM continuity, system/app reduced motion persistence; existing nine viewport captures after settling. Real physical Telegram/device and subjective animation review still pending. No production gameplay changes. No new skill dependency installed.
+
+## Evidence
+Run #7 (50317616087): typecheck, 10 unit tests, build, 8 E2E PASS. Nine screenshots inspected against CR-D01; four exact JPEG matches, remaining five show retained layout and correct indicator/sheet state. Screenshots cannot prove subjective animation quality; responsive and reduced-motion behavior exercised by scripted tests. Artifact 17234194513. Review pending.

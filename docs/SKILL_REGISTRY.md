@@ -9,8 +9,10 @@ Method: vercel-labs/skills find-skills instructions and skills.sh directory sear
 | web-design-guidelines | vercel-labs/agent-skills | Accessibility and UI code audit | SOURCE REVIEWED / APPLIED STATIC |
 | vercel-react-best-practices | vercel-labs/agent-skills | React performance and code review | SOURCE REVIEWED / APPLIED STATIC |
 | vercel-composition-patterns | vercel-labs/agent-skills | Reusable composition and state architecture | SOURCE REVIEWED / APPLIED STATIC |
-| playwright-cli | microsoft/playwright-cli | Browser flow and visual regression review | DISCOVERED |
+| playwright-cli | microsoft/playwright-cli | Browser flow and visual regression review | SOURCE REVIEWED; TEST RUNNER CI EXECUTED; interactive CLI not run |
 | supabase-postgres-best-practices | supabase/agent-skills | PostgreSQL, RLS and schema | DISCOVERED |
+
+| Motion official docs | motion.dev | MotionConfig, useReducedMotion, layout animation | CONSULTED / APPLIED; D02 CI PASS |
 
 Source: https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md
 

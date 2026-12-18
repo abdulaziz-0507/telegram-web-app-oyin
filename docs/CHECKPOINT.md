@@ -1,17 +1,12 @@
-# BIZBIR checkpoint — CR-001/002 first vertical slice
+# BIZBIR checkpoint — design branch stack
 
-- FROZEN: original v0.1 HTML, unchanged.
-- IMPLEMENTED: typed game/room/session/result contracts, context eligibility, versioned validated local storage, idempotent result helper, React Home/catalog/details, mode sheet, room setup/lobby, profile/history and leaderboard empty state.
-- PENDING: game engines, real matchmaking, Telegram auth/deep links, Group and Room full integration, result workflow connection, suggestions, global states, server API, production ranking, missing screens. The new app is a partial migration; baseline remains complete design evidence.
-- NOT RUN: npm install, build, unit tests, browser/visual accessibility or real Telegram testing. Test specs are written, not passed.
-- Skill work: see docs/SKILL_APPLICATION_LOG.md.
+References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-003 run 50315985919: 5 unit, 4 E2E, 9 screenshots inspected. Foundation remains draft and main unchanged.
 
-Next: run package installation/typecheck/test, verify mobile visual and interactions, then CR-003 room/session integration and CR-004 result workflow. Do not merge until checks run.
+| CR | Branch / PR | Evidence | Status |
+|---|---|---|---|
+| D00 governance | design/00-governance / #2 | run 50316755692 | CI PASS; review pending |
+| D01 navigation | design/01-navigation / #3 | run 50317073384, 8 unit, 6 E2E, 9 screenshots | CI PASS; review pending |
+| D02 motion | design/02-motion / #4 | run 50317616087, 10 unit, 8 E2E, 9 screenshots, 320/430 viewport tests | CI PASS; review pending |
+| D03 foundations | design/03-foundations (planned) | semantic tokens and typography/spacing/elevation contract | NEXT |
 
-Unapproved demo metadata comes from prototype/reference drafts, not a finalized GDD. Competitive eligibility is provisional (Chess only); other modes await game contracts. Sheet has close/Escape/backdrop dismissal; swipe gesture and physical-device testing remain pending.
-
-
-## CR-003 visual QA
-Run #1 (50314823364): install, typecheck, unit tests, build, 2 browser tests passed. Run #2 (50315543436): six screens captured and inspected; audit locator failed at browse heading. Visual corrections documented in docs/VISUAL_QA.md. Rerun required; no final visual approval yet.
-
-Run #3 (50315985919) passed install/typecheck/5 unit tests/build/4 browser tests. All 9 screenshots inspected. CR-003 mobile visual regression: PASS, pending physical-device/Telegram review. Original reference is unchanged. Next: CR-004 actual room/session/gameplay integration and result flow; maintain algorithm-first approach.
+Next: follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
