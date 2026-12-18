@@ -10,6 +10,7 @@ References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-
 | D03 foundations | design/03-foundations / #5 | run 50318647462; 10 unit, 9 E2E, 9 identical screenshots | CI PASS; review pending |
 | D04 components | design/04-components / #6 | run 50319180630; 10 unit, 10 E2E, 9 identical screenshots | CI PASS; review pending |
 | D05 home | design/05-home / #7 | run 50320096348; 13 unit, 12 E2E; 12 screenshots, seven exact matches | CI PASS; review pending |
-| D06 catalog | design/06-catalog (planned) | Browse/context states, recommendation fallbacks and GDD-safe metadata | NEXT |
+| GAME-001 portfolio | product/game-001-portfolio | docs/product/GAME-001.md | DIRECTION DECIDED; GDD pending |
+| D06 catalog | design/06-catalog (planned) | Browse/context states, recommendation fallbacks and approved GDD metadata | AFTER GDD |
 
-Next: follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
+Next: G01 GDD and shared-session contract; do not promote provisional game metadata. Follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
