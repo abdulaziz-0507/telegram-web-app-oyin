@@ -13,3 +13,5 @@ Unapproved demo metadata comes from prototype/reference drafts, not a finalized 
 
 ## CR-003 visual QA
 Run #1 (50314823364): install, typecheck, unit tests, build, 2 browser tests passed. Run #2 (50315543436): six screens captured and inspected; audit locator failed at browse heading. Visual corrections documented in docs/VISUAL_QA.md. Rerun required; no final visual approval yet.
+
+Run #3 (50315985919) passed install/typecheck/5 unit tests/build/4 browser tests. All 9 screenshots inspected. CR-003 mobile visual regression: PASS, pending physical-device/Telegram review. Original reference is unchanged. Next: CR-004 actual room/session/gameplay integration and result flow; maintain algorithm-first approach.
