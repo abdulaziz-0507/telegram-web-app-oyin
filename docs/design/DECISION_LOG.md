@@ -16,4 +16,6 @@
 
 | HOME-001 | Compact Home recommendation grid, truthful local-room/history display, cold-start title; provisional numeric GDD fields omitted | IMPLEMENTED / CI PASS | run 50320096348; visual review pending |
 
+| GAME-001 | Initial five games selected; easy social mechanics first, Imposter flagship gated; others deferred | DIRECTION DECIDED / GDD PENDING | docs/product/GAME-001.md |
+
 Update the status and evidence only after verified work. No new palette, typography family, GDD parameters or game mode eligibility become approved by this registry.
