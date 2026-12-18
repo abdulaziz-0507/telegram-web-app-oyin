@@ -4,6 +4,7 @@ import {createCoreRoom,reconcileRoom,joinCoreRoom,setCoreReady,startCoreRoom,can
 import {selectRoundQuestions,type ChoiceQuestion} from '../engine/choice-content'
 import {choiceRoomPolicy,createChoiceSession,reconcileChoice,submitChoice,projectChoice,type ChoiceSession,type Choice} from '../engine/choice-session'
 import {databaseClock,transaction,type Clock} from './db'
+import type {WireEnvelope,WatchTarget} from '../realtime/protocol'
 type RoomRow={state:CoreRoom;invite_hash:string|null}
 type SessionRow={state:ChoiceSession}
 type Fault='NOT_FOUND'|'NOT_MEMBER'|'NOT_HOST'|'NOT_READY'|'ROOM_FULL'|'INVITE_INVALID'|'SESSION_STARTED'|'INVALID_CAPACITY'|'CONTENT_UNAVAILABLE'|'INVALID_ROUND'|'INVALID_CHOICE'|'DEADLINE_PASSED'|'ALREADY_ANSWERED'|'CONFLICT'
@@ -129,6 +130,35 @@ export class GameService {
    if(result.session!==row.state)await saveSession(c,result.session)
    if(!result.ok)return failure(result.code)
    return success({ack:{choice:result.ack.choice,submittedAt:result.ack.submittedAt},snapshot:projectChoice(result.session,actor)})
+  })
+ }
+ /** Single locked read per watched resource; each member gets an independent projection. */
+ async watch(target:WatchTarget,actors:readonly string[]):Promise<{views:Map<string,WireEnvelope>;serverNow:number;nextAt:number|null}>{
+  return transaction(this.pool,async c=>{
+   const views=new Map<string,WireEnvelope>()
+   if(target.kind==='room'){
+    const row=await lockedRoom(c,target.id),serverNow=await this.clock(c)
+    if(!row)return {views,serverNow,nextAt:null}
+    const allowed=actors.filter(a=>row.state.members.some(m=>m.id===a))
+    if(!allowed.length)return {views,serverNow,nextAt:null}
+    const room=reconcileRoom(row.state,serverNow)
+    if(room!==row.state)await saveRoom(c,room)
+    const sid=await sessionForRoom(c,room.id)
+    for(const actor of allowed)views.set(actor,{kind:'room',id:room.id,serverNow,snapshot:roomView(room,actor,sid)})
+    return {views,serverNow,nextAt:room.status==='waiting'?room.expiresAt:null}
+   }
+   const row=await lockedSession(c,target.id),serverNow=await this.clock(c)
+   if(!row)return {views,serverNow,nextAt:null}
+   const allowed=actors.filter(a=>row.state.roster.includes(a))
+   if(!allowed.length)return {views,serverNow,nextAt:null}
+   const session=reconcileChoice(row.state,serverNow)
+   if(session!==row.state)await saveSession(c,session)
+   for(const actor of allowed){
+    const snapshot=projectChoice(session,actor)
+    if(snapshot)views.set(actor,{kind:'session',id:session.id,serverNow,snapshot})
+   }
+   const current=session.rounds[session.rounds.length-1]
+   return {views,serverNow,nextAt:session.status==='active'?(current.phase==='reveal'?current.revealUntil!:current.deadlineAt):null}
   })
  }
 }

@@ -23,6 +23,6 @@ export const databaseClock:Clock=async client=>{
  return Number(r.rows[0].now)
 }
 export async function migrate(pool:Pool){
- const sql=await readFile(new URL('../../db/migrations/001_session_core.sql',import.meta.url),'utf8')
- await transaction(pool,async client=>{await client.query(sql)})
+ const scripts=await Promise.all(['001_session_core.sql','002_realtime.sql'].map(name=>readFile(new URL('../../db/migrations/'+name,import.meta.url),'utf8')))
+ await transaction(pool,async client=>{for(const sql of scripts)await client.query(sql)})
 }
