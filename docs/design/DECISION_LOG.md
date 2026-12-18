@@ -12,3 +12,5 @@
 | ART-001 | Preserve current assets until game-specific visual direction is approved | LOCKED | frozen prototype |
 
 Update the status and evidence only after verified work. No new palette, typography family, GDD parameters or game mode eligibility become approved by this registry.
+
+| FND-001 | Semantic CSS tokens retain exact reference palette, spacing, type and geometry; no new runtime dependency | IMPLEMENTED / CI PASS | run 50318647462; 9 byte-identical captures |
