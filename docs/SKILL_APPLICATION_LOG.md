@@ -23,3 +23,6 @@ CR-003, D01 and D02 supersede initial NOT RUN statements for npm/typecheck/build
 
 ## D03 and D04
 D03: frontend-design, UX Pro Max static references and web guidelines applied to semantic CSS tokens/contrast/touch. Resolved declaration equality and 9 exact image matches; 320/390/430 tests. D04: Vercel composition explicit variants and semantic controls, UX touch and web guideline focus; 10 unit/10 E2E and 9 exact image matches. UI/UX Python search, interactive Playwright CLI and physical Telegram/AT remain not run. No third-party skill code installed.
+
+## D05 Home
+Applied previously reviewed frontend-design (compact reference composition), UX Pro Max static rules (mobile sizes, legibility), React composition/pure derived state, web guidelines (semantic actions), and Playwright screenshot evidence. Run 50320096348: 13 unit, 12 E2E; five changed/new captures inspected, seven off-scope captures byte-identical. No claim of new skill installation, production recommendations, or physical-device QA.

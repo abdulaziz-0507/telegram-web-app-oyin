@@ -8,18 +8,7 @@ import { useAppStore } from '../../data/store'
 import { catalogBack, detailBack, readNavigationState } from '../../app/navigation'
 export type OpenModes=(gameId?:GameId)=>void
 const categories=['Barchasi','Jamoaviy','So‘z o‘yinlari','Mantiqiy','Strategik']
-export function Home({openModes}:{openModes:OpenModes}) {
- const rooms=useAppStore(s=>s.rooms), results=useAppStore(s=>s.results)
- const active=rooms.find(r=>r.status==='waiting'||r.status==='started')
- const rec=recommendGames({},results.map(r=>r.gameId))
- return <><PageHeader title="Bosh sahifa"><Link className="avatar" to="/profile" aria-label="Profil">D</Link></PageHeader>
- <Button type="button" variant="primary" onClick={()=>openModes()}><Play size={19} fill="currentColor" aria-hidden="true"/>O‘yinni boshlash<ChevronRight className="primary-trail" size={18} aria-hidden="true"/></Button>
- <div className="quick-modes"><Link className="quick-mode" to="/games?mode=friends"><Users aria-hidden="true"/><div><strong>Do‘stlar bilan</strong><span>Xona ochish</span></div></Link><Link className="quick-mode" to="/games?mode=random"><Shuffle aria-hidden="true"/><div><strong>Tasodifiy o‘yin</strong><span>Tezkor qidiruv</span></div></Link></div>
- {active?<Section title="Davom etayotgan o‘yin"><Link to={`/room/${active.id}`} className="list-row single-row"><GameArt id={active.gameId} className="thumb"/><div className="row-main"><strong>{gameById(active.gameId)?.title}</strong><span>{active.participants.length}/{active.playerLimit} o‘yinchi · {active.status==='waiting'?'Kutilmoqda':'Jarayonda'}</span></div><span className="row-action">Kirish</span></Link></Section>:null}
- <Section title={results.length?'Tavsiya etilgan o‘yinlar':'Boshlash uchun o‘yinlar'} action={<ActionLink variant="text" to="/games">Barchasi <ArrowRight size={15} aria-hidden="true"/></ActionLink>}><div className="game-grid">{rec.map(g=><GameCard key={g.id} game={g}/>)}</div></Section>
- {results.length?<Section title="Oxirgi natijalar" action={<ActionLink variant="text" to="/rank">Reyting <ArrowRight size={15} aria-hidden="true"/></ActionLink>}><div className="list">{results.slice(0,2).map(r=><Link key={r.id} className="list-row" to={`/result/${r.id}`}><GameArt id={r.gameId} className="thumb"/><div className="row-main"><strong>{gameById(r.gameId)?.title}</strong><span>{r.demo?'Demo natija':'Yakunlandi'}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></Section>:null}
- </>
-}
+export { Home } from '../home/Home'
 export function Catalog() {
  const location=useLocation()
  const [params,setParams]=useSearchParams(), mode=parseMode(params.get('mode')),q=params.get('q')??'', category=params.get('category')??'Barchasi',groupSize=Number(params.get('players'))||undefined,maxMinutes=Number(params.get('duration'))||undefined
