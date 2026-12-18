@@ -23,3 +23,6 @@ No layout, color, typography, animations, game mechanics, GDD metadata, Telegram
 - Browser: filtered browse → details → setup → back retains search; Home card returns Home; Profile → contextual catalog → filtered detail → back → Profile; direct link fallback.
 - Existing 9-screen capture flow and regression tests remain unchanged. Compare screenshots against CR-003 after CI.
 - No merge before review and CI. Physical Telegram back behavior, assistive-tech review and 320/430 screenshot sweep remain separately planned.
+
+## Verification
+Run #6 (50317073384): npm install, typecheck, 8 unit tests, production build, 6 browser tests PASS. Nine screenshots captured. Seven exact JPEG matches against CR-003; two reviewed visually (sheet frame offset and focus capture). No layout regression identified. Artifact 17234594725. Draft review pending; no merge.
