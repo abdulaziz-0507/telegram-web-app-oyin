@@ -1,18 +1,19 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { motion, useDragControls, useReducedMotion } from 'motion/react'
 import { ChevronLeft, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Game, GameId, PlayMode } from '../domain/games'
 import { gameMeta, modeLabels } from '../domain/games'
 import { useAppStore } from '../data/store'
-export function PageHeader({title,children,back}:{title:string;children?:ReactNode;back?:string}) {
- return <header className={back?"page-head sub-page-head":"page-head"}>{back?<Link className="icon-btn" to={back} aria-label="Orqaga"><ChevronLeft aria-hidden="true"/></Link>:null}<h1>{title}</h1>{children}</header>
+import { detailsEntry, type NavigationState } from '../app/navigation'
+export function PageHeader({title,children,back,backState}:{title:string;children?:ReactNode;back?:string;backState?:NavigationState}) {
+ return <header className={back?"page-head sub-page-head":"page-head"}>{back?<Link className="icon-btn" to={back} state={backState} aria-label="Orqaga"><ChevronLeft aria-hidden="true"/></Link>:null}<h1>{title}</h1>{children}</header>
 }
 export function Section({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}) {return <section className="section"><div className="section-head"><h2>{title}</h2>{action}</div>{children}</section>}
 export function GameArt({id,className=''}:{id:GameId;className?:string}) {return <img className={`game-art ${className}`} src={`/games/${id}.svg`} alt="" width={320} height={180} decoding="async"/>}
 export function gamePath(id:GameId,mode?:PlayMode){return `/game/${id}${mode?`?mode=${mode}`:''}`}
-export function GameCard({game,mode}:{game:Game;mode?:PlayMode}) {return <Link to={gamePath(game.id,mode)} className="game-card"><GameArt id={game.id}/><div className="game-card-copy"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div></Link>}
-export function GameRow({game,mode}:{game:Game;mode?:PlayMode}) {return <Link to={gamePath(game.id,mode)} className="list-row"><GameArt id={game.id} className="thumb"/><div className="row-main"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div><span aria-hidden="true">›</span></Link>}
+export function GameCard({game,mode}:{game:Game;mode?:PlayMode}) {const location=useLocation();return <Link to={gamePath(game.id,mode)} state={detailsEntry(location.pathname,location.search,location.state)} className="game-card"><GameArt id={game.id}/><div className="game-card-copy"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div></Link>}
+export function GameRow({game,mode}:{game:Game;mode?:PlayMode}) {const location=useLocation();return <Link to={gamePath(game.id,mode)} state={detailsEntry(location.pathname,location.search,location.state)} className="list-row"><GameArt id={game.id} className="thumb"/><div className="row-main"><strong>{game.title}</strong><span>{gameMeta(game)}</span></div><span aria-hidden="true">›</span></Link>}
 export function EmptyState({title,children}:{title:string;children?:ReactNode}) {return <div className="empty-state"><strong>{title}</strong>{children}</div>}
 export function Sheet({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const ref=useRef<HTMLDialogElement>(null);const titleId=useId();const controls=useDragControls();const systemReduced=useReducedMotion();const appReduced=useAppStore(s=>s.preferences.reducedMotion);const reduced=systemReduced||appReduced
