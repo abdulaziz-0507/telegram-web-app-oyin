@@ -12,6 +12,7 @@ References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-
 | D05 home | design/05-home / #7 | run 50320096348; 13 unit, 12 E2E; 12 screenshots, seven exact matches | CI PASS; review pending |
 | GAME-001 portfolio | product/game-001-portfolio | docs/product/GAME-001.md | DIRECTION DECIDED; GDD pending |
 | G01 GDD | product/g01-gdd | docs/product/games/G01-CHOICE.md | SPEC SELECTED; implementation pending |
+| E01 session core | engine/session-core | docs/engine/SESSION-CORE.md | CI PASS; review pending |
 | D06 catalog | design/06-catalog (planned) | Browse/context states, recommendation fallbacks and approved GDD metadata | AFTER GDD |
 
-Next: engine/session-core (G01 contract and deterministic engine); do not promote provisional game metadata. Follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
+Next: authoritative persistence/auth transport (E02), then gameplay UI; do not promote provisional game metadata. Follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
