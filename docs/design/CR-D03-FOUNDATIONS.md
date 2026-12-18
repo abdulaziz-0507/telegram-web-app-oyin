@@ -27,3 +27,6 @@ Reject sweeping theme change, wholesale font replacement, copying external UI, o
 - No extra runtime package or language for a CSS problem. CSS is native and Playwright + TypeScript tests computed values. More languages only when the task justifies them (SQL for DB, Python for offline analytics, etc.).
 - Unit/build and E2E suites; computed text-on-canvas, secondary-on-raised, action ink and focus contrast; primary CTA and tab dimensions, viewport overflow at 320/390/430; nine settled screenshots.
 - This is a token migration, not pixel-perfect certification or WCAG compliance. No game rules, data, logic, modes or reference artwork changed.
+
+## Verified evidence
+Run 50318647462: install/typecheck/10 unit/build/9 E2E PASS. All 9 settled JPEGs byte-identical with D02 captures; computed contrast/touch and 320/390/430 checks passed. Responsive PNGs in artifact 17235867071 (not manually inspected individually). No visual change to reference. Review pending.

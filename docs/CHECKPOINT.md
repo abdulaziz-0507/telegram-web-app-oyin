@@ -7,6 +7,7 @@ References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-
 | D00 governance | design/00-governance / #2 | run 50316755692 | CI PASS; review pending |
 | D01 navigation | design/01-navigation / #3 | run 50317073384, 8 unit, 6 E2E, 9 screenshots | CI PASS; review pending |
 | D02 motion | design/02-motion / #4 | run 50317616087, 10 unit, 8 E2E, 9 screenshots, 320/430 viewport tests | CI PASS; review pending |
-| D03 foundations | design/03-foundations (planned) | semantic tokens and typography/spacing/elevation contract | NEXT |
+| D03 foundations | design/03-foundations / #5 | run 50318647462; 10 unit, 9 E2E, 9 identical screenshots | CI PASS; review pending |
+| D04 components | design/04-components (planned) | semantic component contracts | NEXT |
 
 Next: follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
