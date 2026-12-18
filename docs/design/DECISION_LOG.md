@@ -18,4 +18,6 @@
 
 | GAME-001 | Initial five games selected; easy social mechanics first, Imposter flagship gated; others deferred | DIRECTION DECIDED / GDD PENDING | docs/product/GAME-001.md |
 
+| G01-001 | Friends-only 5-round binary choice, fixed roster, sealed votes, timed aggregate reveal, no ranking | SELECTED SPEC / REVIEW PENDING | docs/product/games/G01-CHOICE.md |
+
 Update the status and evidence only after verified work. No new palette, typography family, GDD parameters or game mode eligibility become approved by this registry.
