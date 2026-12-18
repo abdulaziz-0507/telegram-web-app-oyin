@@ -1,0 +1,14 @@
+# Design decision registry
+
+| ID | Decision | Status | Evidence |
+|---|---|---|---|
+| REF-001 | Home v0.3, dark palette and primary interaction locked | APPROVED REFERENCE | Frozen prototype and reference images |
+| REF-002 | Mode selector formal Uzbek strings, translucent scrim, sheet grip | VISUAL PASS | CR-003 run #3 |
+| NAV-001 | Five root tabs, Play opens sheet not a route; contextual/task screens hide root nav | REFERENCE LOCKED | frozen HTML, CR-003 |
+| NAV-002 | Explicit internal back targets retain catalog search/filter and entry context; safe direct-link fallback | PROPOSED IMPLEMENTATION | design/01-navigation |
+| NAV-003 | Route changes focus main and reset scroll; query edits do not remount/focus reset | PROPOSED IMPLEMENTATION | design/01-navigation |
+| MOT-001 | Motion tokens and transition directions derived from navigation; reduced motion must eliminate decorative transforms | PLANNED | design/02-motion |
+| ERR-001 | Real error/empty/loading state families with recovery actions, no simulated real metrics | PLANNED | design/10-feedback-errors |
+| ART-001 | Preserve current assets until game-specific visual direction is approved | LOCKED | frozen prototype |
+
+Update the status and evidence only after verified work. No new palette, typography family, GDD parameters or game mode eligibility become approved by this registry.

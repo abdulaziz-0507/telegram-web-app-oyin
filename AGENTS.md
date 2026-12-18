@@ -10,3 +10,5 @@
 - Before importing third-party skills, verify source, exact commit, license, SKILL.md and referenced files. Registry candidates are not approved or installed.
 - Run typecheck, unit tests, browser/visual and regression tests when possible. Record NOT RUN accurately.
 - Never commit secrets or real personal data. Keep bug fixes scoped; update the checkpoint and evidence.
+
+- Use `docs/design/EXECUTION_OS.md` and `docs/design/DECISION_LOG.md` for scoped design-engineering changes. Create a separate branch and draft PR per CR; keep reference freezes, run CI and visual checks, record any unverified state. Do not accept or merge a design merely because tests pass.
