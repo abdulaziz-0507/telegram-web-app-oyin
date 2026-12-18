@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Gamepad2, Home as HomeIcon, Play, Shuffle, Trophy, UserRound, Users, ChevronRight } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
@@ -6,24 +6,26 @@ import { Catalog,GameDetails,Home } from '../features/discovery/screens'
 import { Lobby,MatchPreview,RoomSettings } from '../features/rooms/screens'
 import { Leaderboard,Profile,ResultDetail } from '../features/profile/screens'
 import { Sheet } from '../components/ui'
-import { gameById,modeLabels,modes,parseMode,type PlayMode,type GameId } from '../domain/games'
+import { gameById,modeLabels,modes,type PlayMode,type GameId } from '../domain/games'
 import { useAppStore } from '../data/store'
-import { primaryTabs } from './navigation'
+import { primaryTabs, isRootPath, readNavigationState, routePresentation } from './navigation'
 const descriptions:Record<PlayMode,string>={friends:'Xona yarating va do‘stlaringizni taklif qiling.',random:'Yangi o‘yinchilarni toping va birga o‘ynang.',competitive:'Reyting uchun boshqa o‘yinchilar bilan bellashing.'}
 const modeIcon={friends:Users,random:Shuffle,competitive:Trophy}
-const tabs=[{to:'/',label:primaryTabs[0].label,Icon:HomeIcon},{to:'/games',label:primaryTabs[1].label,Icon:Gamepad2},{to:'/rank',label:primaryTabs[3].label,Icon:Trophy},{to:'/profile',label:primaryTabs[4].label,Icon:UserRound}]
+const tabs=[{to:primaryTabs[0].path,label:primaryTabs[0].label,Icon:HomeIcon},{to:primaryTabs[1].path,label:primaryTabs[1].label,Icon:Gamepad2},{to:primaryTabs[3].path,label:primaryTabs[3].label,Icon:Trophy},{to:primaryTabs[4].path,label:primaryTabs[4].label,Icon:UserRound}]
 export default function App(){
  const [picker,setPicker]=useState<{gameId?:GameId}|null>(null), navigate=useNavigate(),reduced=useAppStore(s=>s.preferences.reducedMotion)
  const location=useLocation()
- const catalogMode=location.pathname==='/games'?parseMode(new URLSearchParams(location.search).get('mode')):undefined
- const showTabs=['/','/games','/rank','/profile'].includes(location.pathname)&&!catalogMode
+ const presentation=routePresentation(location.pathname,location.search)
+ const showTabs=presentation.kind==='root'
+ const mainRef=useRef<HTMLElement>(null)
+ const previousKey=useRef(presentation.screenKey)
  const detailPage=location.pathname.startsWith('/game/')
- useLayoutEffect(()=>{window.scrollTo(0,0)},[location.pathname,catalogMode])
+ useLayoutEffect(()=>{if(previousKey.current!==presentation.screenKey){window.scrollTo(0,0);mainRef.current?.focus({preventScroll:true});previousKey.current=presentation.screenKey}},[presentation.screenKey])
  const target=picker?.gameId?gameById(picker.gameId):undefined
  const available=target?modes.filter(m=>target.modes.includes(m)):modes
  const openModes=(gameId?:GameId)=>setPicker({gameId})
- function selectMode(mode:PlayMode){navigate(target?`/game/${target.id}?mode=${mode}`:`/games?mode=${mode}`);setPicker(null)}
- return <MotionConfig reducedMotion={reduced?'always':'user'}><div className={`app-shell ${showTabs?'has-tabs':'task-shell'} ${detailPage?'detail-shell':''}`}><a className="skip-link" href="#main-content">Asosiy kontentga o‘tish</a><main id="main-content" className="app-content" tabIndex={-1}><Routes>
+ function selectMode(mode:PlayMode){if(target){navigate(`/game/${target.id}?mode=${mode}`,{replace:true,state:readNavigationState(location.state)})}else{navigate(`/games?mode=${mode}`,{state:{catalogFrom:isRootPath(location.pathname)?location.pathname+(location.pathname==='/games'?location.search:''):'/'}})}setPicker(null)}
+ return <MotionConfig reducedMotion={reduced?'always':'user'}><div className={`app-shell ${showTabs?'has-tabs':'task-shell'} ${detailPage?'detail-shell':''}`}><a className="skip-link" href="#main-content">Asosiy kontentga o‘tish</a><main ref={mainRef} id="main-content" className="app-content" tabIndex={-1}><Routes>
  <Route path="/" element={<Home openModes={openModes}/>}/><Route path="/games" element={<Catalog/>}/><Route path="/game/:id" element={<GameDetails openModes={openModes}/>}/><Route path="/room/new/:id" element={<RoomSettings/>}/><Route path="/room/:id" element={<Lobby/>}/><Route path="/match/:id" element={<MatchPreview/>}/><Route path="/rank" element={<Leaderboard/>}/><Route path="/profile" element={<Profile/>}/><Route path="/result/:id" element={<ResultDetail/>}/><Route path="*" element={<Navigate to="/" replace/>}/>
  </Routes></main>{showTabs?<nav className="tab-bar" aria-label="Asosiy navigatsiya">{tabs.slice(0,2).map(({to,label,Icon})=><NavLink end={to==='/'} className={({isActive})=>`tab ${isActive?'active':''}`} to={to} key={to}><Icon aria-hidden="true"/><span>{label}</span></NavLink>)}<button type="button" className="tab" aria-haspopup="dialog" aria-expanded={Boolean(picker)} onClick={()=>openModes()}><Play aria-hidden="true"/><span>{primaryTabs[2].label}</span></button>{tabs.slice(2).map(({to,label,Icon})=><NavLink className={({isActive})=>`tab ${isActive?'active':''}`} to={to} key={to}><Icon aria-hidden="true"/><span>{label}</span></NavLink>)}</nav>:null}</div>
  {picker?<Sheet title="O‘yin rejimini tanlang" onClose={()=>setPicker(null)}>{available.map(mode=>{const Icon=modeIcon[mode];return <button type="button" key={mode} className="mode-option" onClick={()=>selectMode(mode)}><span className="mode-icon"><Icon aria-hidden="true"/></span><span className="row-main"><strong>{modeLabels[mode]}</strong><span>{descriptions[mode]}</span></span><ChevronRight aria-hidden="true"/></button>})}<button type="button" className="secondary" onClick={()=>setPicker(null)}>Bekor qilish</button></Sheet>:null}
