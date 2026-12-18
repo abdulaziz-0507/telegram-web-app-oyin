@@ -14,4 +14,6 @@
 | FND-001 | Semantic CSS tokens retain exact reference palette, spacing, type and geometry; no new runtime dependency | IMPLEMENTED / CI PASS | run 50318647462; 9 byte-identical captures |
 | CMP-001 | Explicit semantic Button/ActionLink/Icon/Chip/Field variants; touch-safe hover, inset keyboard focus | IMPLEMENTED / CI PASS | run 50319180630; 9 byte-identical captures |
 
+| HOME-001 | Compact Home recommendation grid, truthful local-room/history display, cold-start title; provisional numeric GDD fields omitted | IMPLEMENTED / CI PASS | run 50320096348; visual review pending |
+
 Update the status and evidence only after verified work. No new palette, typography family, GDD parameters or game mode eligibility become approved by this registry.

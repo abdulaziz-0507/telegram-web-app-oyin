@@ -15,3 +15,6 @@ Frontend-design: purposeful compact composition and distinct art, not generic ca
 ## Gate
 - Unit deterministic room priority/history/date/selection; browser fresh and returning states; no numeric provisional card metadata; 3 widths; Home route and actions; compare all nine screens, allowing deliberate Home/selector-background changes; inspect returning fixture screenshot and narrow/wide.
 - Fixtures are local and intentionally demo-only. Actual artwork fidelity, GDD and live production data remain separate gates.
+
+## Verification
+CI run 50320096348 (code commit 49e53463ad5baac2a50e059f96aa0878f79b1026): typecheck, 13 unit tests, production build, 12 E2E tests PASS. Artifact 17237465934. Inspected Home 390/320/430, returning demo fixture and selector (Home background changed as expected). The seven non-Home/context screenshots are byte-identical to D04. Returning full-page capture displays the fixed tab bar at its original viewport position: content below it belongs to scrollable area. Actual Telegram-device and assistive-tech QA pending; artwork and live data are not upgraded here. Review pending.

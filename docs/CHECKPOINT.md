@@ -9,6 +9,7 @@ References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-
 | D02 motion | design/02-motion / #4 | run 50317616087, 10 unit, 8 E2E, 9 screenshots, 320/430 viewport tests | CI PASS; review pending |
 | D03 foundations | design/03-foundations / #5 | run 50318647462; 10 unit, 9 E2E, 9 identical screenshots | CI PASS; review pending |
 | D04 components | design/04-components / #6 | run 50319180630; 10 unit, 10 E2E, 9 identical screenshots | CI PASS; review pending |
-| D05 home | design/05-home (planned) | Home cold-start/return/active/history UX | NEXT |
+| D05 home | design/05-home / #7 | run 50320096348; 13 unit, 12 E2E; 12 screenshots, seven exact matches | CI PASS; review pending |
+| D06 catalog | design/06-catalog (planned) | Browse/context states, recommendation fallbacks and GDD-safe metadata | NEXT |
 
 Next: follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
