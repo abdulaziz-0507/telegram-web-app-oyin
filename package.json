@@ -14,7 +14,7 @@
     "test": "vitest run src --exclude \"**/*.integration.test.ts\"",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:integration": "vitest run src/server/postgres.integration.test.ts",
+    "test:integration": "vitest run src/server/postgres.integration.test.ts src/server/realtime.integration.test.ts --no-file-parallelism",
     "server": "tsx src/server/main.ts",
     "db:migrate": "tsx src/server/migrate.ts"
   },
