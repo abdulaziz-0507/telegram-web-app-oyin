@@ -1,0 +1,10 @@
+# Session core — E01
+Base: G01 GDD 4b13f2611a00d70903515663c83253225e4fc8ac.
+Scope: pure TypeScript deterministic room core, G01 content selection and choice session state; independent from React/localStorage; no dependencies added. No UI or existing prototype routes changed. No actual user identities, tokens or networking supplied. Reused existing TypeScript/Vitest and pure derived-state/composition rules; no new skill claimed.
+- Room commands enforce capacity, membership, ready, host, expiry and state.
+- G01 selection accepts only approved versioned content; injected RNG; distinct questions and option order.
+- Session fixed roster, timestamps supplied by trusted adapter, round catch-up, idempotent acknowledgements, aggregate only on reveal, terminal states and share projection.
+- Snapshot excludes raw votes, roster IDs and future questions. Two-person aggregate inference remains a disclosed GDD limitation.
+- Adapter MUST authenticate actor, validate invites, serialize competing writes in a database transaction / compare-and-set on version, persist reconciliation even on rejected commands, check clock and schema integrity, apply rate limits and never expose internal state or vote acknowledgement for another actor. Pure transitions do not provide concurrency, authentication, DB security or real-time delivery; these are separate work. Room start and session creation must be atomic with content availability in adapter. Fresh room/session/replay IDs, secure RNG, invitations, storage, event delivery, cancellation/recovery and Telegram client integration are not implemented.
+- No launch content approved, no release readiness claim; no server, AI, network, or runtime UI dependency.
+Verification pending CI. Test matrix covers capacity, readiness, expiry, content, vote privacy, ties, no votes, duplicate conflict, deadline, catch-up, terminal summary and immutability. Race tests against real storage and two authenticated clients deferred. Existing UI regression evidence expected unchanged.
