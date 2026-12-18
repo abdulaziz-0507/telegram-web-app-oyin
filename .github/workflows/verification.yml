@@ -9,6 +9,20 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bizbir
+          POSTGRES_PASSWORD: bizbir_ci_only
+          POSTGRES_DB: bizbir_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bizbir -d bizbir_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +32,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:integration
+        env:
+          BIZBIR_TEST_DATABASE_URL: postgresql://bizbir:bizbir_ci_only@127.0.0.1:5432/bizbir_test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
