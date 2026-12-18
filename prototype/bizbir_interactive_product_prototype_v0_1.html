@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BIZBIR — Interactive Product Prototype v0.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0C;
+      --surface: #141417;
+      --elevated: #1D1D22;
+      --pressed: #26262C;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F5F5F7;
+      --text-muted: #B5B5BA;
+      --text-dim: #7C7C84;
+      --accent: #F5F5F7;
+      --accent-ink: #0A0A0C;
+      --success: #30D158;
+      --success-bg: rgba(48, 209, 88, 0.12);
+      --danger: #D97A7A;
+      --danger-bg: rgba(217, 122, 122, 0.12);
+      --warn: #E5B567;
+      --warn-bg: rgba(229, 181, 103, 0.12);
+      --glass: rgba(24, 24, 28, 0.78);
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-sheet: 30px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #050506;
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Desktop presentation shell */
+    .stage {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 0%, #151519 0%, #050506 58%);
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 393px;
+      max-width: 100%;
+      height: min(852px, calc(100vh - 32px));
+      background: var(--bg);
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 0 0 6px #18181c,
+        0 0 0 7px rgba(255, 255, 255, 0.08),
+        0 32px 80px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* iOS status bar + Dynamic Island */
+    .ios-status {
+      height: 44px;
+      padding: 10px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 20;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 30px;
+      background: #000;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Telegram Mini App header */
+    .tg-header {
+      height: 46px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 10, 12, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .tg-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+
+    .tg-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .tg-btn:active { background: rgba(255, 255, 255, 0.14); }
+
+    .tg-title-wrap {
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .tg-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .tg-subtitle {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Main scrolling content */
+    .app-viewport {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 20px 104px;
+      scrollbar-width: none;
+    }
+
+    .app-viewport.no-tabs {
+      padding-bottom: 36px;
+    }
+
+    .app-viewport.has-sticky {
+      padding-bottom: 144px;
+    }
+
+    .app-viewport::-webkit-scrollbar { display: none; }
+
+    /* Screen transition */
+    .screen-enter {
+      animation: screenIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home indicator */
+    .home-indicator-wrap {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .home-indicator {
+      width: 128px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Floating bottom tab bar */
+    .tab-bar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 22px;
+      height: 62px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 5px;
+      z-index: 40;
+      transition: transform 0.24s ease, opacity 0.2s ease;
+    }
+
+    .tab-bar.hidden {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 999px;
+      color: var(--text-dim);
+      font-size: 9.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .tab-item.active {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tab-item:active {
+      transform: scale(0.95);
+    }
+
+    /* Common components */
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 14px;
+      gap: 12px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      margin: 0;
+    }
+
+    .sub-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 10px;
+      gap: 12px;
+    }
+
+    .sub-nav-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-circle-btn:hover { background: var(--pressed); }
+    .icon-circle-btn:active { transform: scale(0.94); }
+
+    .avatar-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #2b2b33, #19191f);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--success);
+      border: 2px solid var(--bg);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 54px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 20px;
+      position: relative;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary .btn-trail {
+      position: absolute;
+      right: 20px;
+      color: rgba(10, 10, 12, 0.45);
+      display: flex;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover { background: var(--elevated); }
+    .btn-secondary:active { transform: scale(0.985); }
+
+    .btn-danger {
+      width: 100%;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(217, 122, 122, 0.25);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cta-caption {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin: 8px 0 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mode-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      min-height: 58px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mode-tile:hover { background: var(--elevated); border-color: var(--border-strong); }
+    .mode-tile:active { transform: scale(0.98); background: var(--pressed); }
+
+    .mode-tile-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .mode-tile-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 10px;
+    }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    .section-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .section-link:hover { color: var(--text); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .card-tight {
+      padding: 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .grouped-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .list-row {
+      width: 100%;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: transparent;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s ease;
+    }
+
+    .list-row:last-child { border-bottom: none; }
+    button.list-row:hover { background: rgba(255, 255, 255, 0.03); }
+    button.list-row:active { background: rgba(255, 255, 255, 0.06); }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .row-meta {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .pill-sm {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+    }
+
+    .pill-sm:hover { background: var(--pressed); }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 2px solid var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+      margin-left: -8px;
+    }
+
+    .avatar-mini:first-child { margin-left: 0; }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-green { background: var(--success); }
+    .dot-warn { background: var(--warn); }
+    .dot-red { background: var(--danger); }
+    .dot-gray { background: var(--text-dim); }
+
+    /* Game Preview Cards */
+    .games-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .game-card-mini {
+      position: relative;
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .game-card-mini:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .game-card-mini:active { transform: scale(0.98); }
+
+    .game-card-mini .art-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .game-card-mini .art-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,10,12,0.08) 0%, rgba(10,10,12,0.86) 100%);
+    }
+
+    .game-card-mini .g-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .game-card-mini .g-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .game-card-mini .g-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .game-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+    }
+
+    .hero-art {
+      width: 100%;
+      height: 176px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+
+    /* Search & Chips */
+    .search-box {
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .search-box input::placeholder { color: var(--text-dim); }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 0 -20px 6px;
+      padding-left: 20px;
+      padding-right: 20px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0 18px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Segmented control */
+    .segmented {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 3px;
+      display: grid;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      height: 34px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    .seg-btn.active {
+      background: var(--elevated);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Sticky bottom bar inside phone */
+    .sticky-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 20px 26px;
+      background: linear-gradient(180deg, rgba(10, 10, 12, 0) 0%, rgba(10, 10, 12, 0.96) 28%, #0A0A0C 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 35;
+    }
+
+    /* Bottom sheet modal */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .sheet-panel {
+      background: var(--surface);
+      border-top-left-radius: var(--radius-sheet);
+      border-top-right-radius: var(--radius-sheet);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72);
+      padding: 10px 20px 28px;
+      max-height: 82%;
+      overflow-y: auto;
+      animation: sheetUp 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); } to { transform: translateY(0); }
+    }
+
+    .grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 999px;
+      background: #5C5C63;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .mode-option {
+      width: 100%;
+      background: var(--elevated);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 14px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      margin-bottom: 12px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .mode-option:hover {
+      background: var(--pressed);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .mode-option:active {
+      transform: scale(0.985);
+      background: #2b2b33;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .mode-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #2A2A30;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .mode-opt-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mode-opt-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 98px;
+      left: 20px;
+      right: 20px;
+      background: rgba(29, 29, 34, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form controls */
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .text-area {
+      min-height: 84px;
+      resize: none;
+    }
+
+    .toggle {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: #2C2C32;
+      position: relative;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle.on { background: var(--success); }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #fff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease;
+    }
+
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* Number step badge */
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #242429;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Context Banner */
+    .context-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    /* Notice strip */
+    .notice-strip {
+      background: var(--surface);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    /* Skeleton loader */
+    .skel {
+      background: linear-gradient(90deg, #16161a 25%, #202026 50%, #16161a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 12px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* Pulse ring for matchmaking */
+    .pulse-wrap {
+      width: 116px;
+      height: 116px;
+      margin: 26px auto 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 245, 247, 0.25);
+      animation: pulseOut 1.8s infinite;
+    }
+
+    .pulse-ring:nth-child(2) { animation-delay: 0.6s; }
+
+    @keyframes pulseOut {
+      from { transform: scale(0.65); opacity: 0.7; }
+      to { transform: scale(1.15); opacity: 0; }
+    }
+
+    /* Chessboard */
+    .chess-board {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      user-select: none;
+    }
+
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .sq.light { background: #2D2D34; }
+    .sq.dark { background: #17171B; }
+    .sq.sel { background: rgba(245, 245, 247, 0.26) !important; }
+    .sq.last { box-shadow: inset 0 0 0 2px rgba(229, 181, 103, 0.55); }
+    .sq.legal::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(245, 245, 247, 0.42);
+    }
+
+    .sq.legal.has-piece::after {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: inset 0 0 0 3px rgba(245, 245, 247, 0.42);
+    }
+
+    .piece-w { color: #F5F5F7; text-shadow: 0 1px 3px rgba(0,0,0,0.65); }
+    .piece-b { color: #9C9CA6; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+
+    /* Status badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-err { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral { background: var(--elevated); color: var(--text-muted); }
+
+    /* Side Prototype Inspector Panel (Desktop only) */
+    .inspector {
+      width: 280px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: #0F0F12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+    }
+
+    .insp-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 4px;
+    }
+
+    .insp-note {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .insp-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .insp-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: all 0.14s ease;
+    }
+
+    .insp-btn:hover { background: var(--elevated); color: var(--text); }
+    .insp-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--elevated);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    /* Mobile responsive: full-bleed without frame */
+    @media (max-width: 780px) {
+      .inspector { display: none; }
+      .stage { padding: 0; }
+      .phone-frame {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Main Interactive iPhone / Telegram Mini App -->
+    <div class="phone-frame" id="phoneFrame">
+      <div class="ios-status">
+        <span>9:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="6" width="3" height="5" rx="0.8"/><rect x="4.3" y="4" width="3" height="7" rx="0.8"/><rect x="8.6" y="2" width="3" height="9" rx="0.8"/><rect x="12.9" y="0" width="3" height="11" rx="0.8"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 3.6C4.8 0.9 10.2 0.9 13.5 3.6"/><path d="M4 6.2C6 4.6 9 4.6 11 6.2"/><circle cx="7.5" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.5" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.3" y="2.3" width="16.8" height="6.4" rx="1.4" fill="currentColor"/><path d="M22.2 3.8V7.2C23 6.9 23.4 6.2 23.4 5.5C23.4 4.8 23 4.1 22.2 3.8Z" fill="currentColor" fill-opacity="0.4"/></svg>
+        </div>
+      </div>
+
+      <div class="tg-header">
+        <button class="tg-btn" id="tgCloseBtn" title="Mini ilovani yopish / Bosh sahifa" aria-label="Yopish">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="tg-title-wrap">
+          <div class="tg-title">BIZBIR</div>
+          <div class="tg-subtitle">mini app · prototip v0.1</div>
+        </div>
+        <button class="tg-btn" id="tgMenuBtn" title="Prototip holatlari" aria-label="Menyu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
+
+      <div class="app-viewport" id="viewport"></div>
+
+      <div id="stickySlot"></div>
+
+      <nav class="tab-bar" id="tabBar" aria-label="Asosiy navigatsiya"></nav>
+
+      <div id="sheetSlot"></div>
+      <div id="toastSlot"></div>
+
+      <div class="home-indicator-wrap">
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Prototype Reviewer Controls (hidden on mobile) -->
+    <aside class="inspector" id="inspector">
+      <div>
+        <div class="insp-title">BIZBIR Prototip v0.1</div>
+        <p class="insp-note">Barcha jarayonlar lokal simulyatsiya asosida ishlaydi. Real backend, Telegram Auth yoki jonli multiplayer ulanmagan.</p>
+      </div>
+
+      <div>
+        <div class="insp-title">Foydalanuvchi holati</div>
+        <div class="insp-group" id="inspUserBtns"></div>
+      </div>
+
+      <div>
+        <div class="insp-title">Faol o‘yin (Home)</div>
+        <div class="insp-group" id="inspActiveBtns"></div>
+      </div>
+
+      <div>
+        <div class="insp-title">Tizim holatlari</div>
+        <div class="insp-group" id="inspSysBtns"></div>
+      </div>
+
+      <div>
+        <div class="insp-title">Tezkor o‘tish</div>
+        <div class="insp-group" id="inspJumpBtns"></div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+        <div class="insp-title">Faol kontekst</div>
+        <p class="insp-note tabular" id="inspStateSummary"></p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. ICONS (uniform thin SF-Symbols-inspired inline SVG)
+    ===================================================================== */
+    const ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4.5v-6h3v6H18a1 1 0 001-1V9.5"/></svg>`,
+      games: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 12h4M9.5 10v4"/><circle cx="15.5" cy="10.8" r="0.8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.2" r="0.8" fill="currentColor" stroke="none"/></svg>`,
+      play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.7l5.3 3.3-5.3 3.3V8.7z" fill="currentColor" stroke="none"/></svg>`,
+      playSolid: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.4 1.8.9l11.2-7.2a1.1 1.1 0 000-1.8L8.8 3.9C8 3.4 7 3.9 7 4.8z"/></svg>`,
+      rank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4.5a1 1 0 00-1 1v1a3 3 0 003 3H7M17 6h2.5a1 1 0 011 1v1a3 3 0 01-3 3H17"/></svg>`,
+      profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>`,
+      friends: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-2.9 2.9-4.5 6-4.5s5.4 1.6 6 4.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.1.3 3.8 1.5 4.5 3.8"/></svg>`,
+      shuffle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20L20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg>`,
+      trophy: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4.5a1 1 0 00-1 1v1a3 3 0 003 3H7M17 6h2.5a1 1 0 011 1v1a3 3 0 01-3 3H17"/></svg>`,
+      back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+      chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+      close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C7C84" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+      filter: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`,
+      clock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+      users: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 18.5c.6-2.6 2.7-4 5.5-4s4.9 1.4 5.5 4"/></svg>`,
+      brain: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4a3 3 0 00-3 3v10a3 3 0 006 0V7a3 3 0 00-3-3z"/><path d="M9 8a3 3 0 10-3 3 3 3 0 003 3M15 8a3 3 0 113 3 3 3 0 01-3 3"/></svg>`,
+      copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 013 13.5v-9A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5V5"/></svg>`,
+      share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>`,
+      arrowRight: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+      settings: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`,
+      check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+      plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      upvote: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>`,
+      bulb: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.1 1.2 1.2 2.1h4.6c.1-.9.5-1.6 1.2-2.1A6 6 0 0012 3z"/></svg>`,
+      wifiOff: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0119 12.55M5 12.55a10.94 10.94 0 015.17-2.39M10.71 5.05A16 16 0 0122.58 9M1.42 9a15.91 15.91 0 014.7-2.88M8.53 16.11a6 6 0 016.95 0M12 20h.01"/></svg>`,
+      alert: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>`,
+      flag: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>`
+    };
+
+    /* =====================================================================
+       2. ORIGINAL MATTE SVG ARTWORK PER GAME (No proprietary assets)
+    ===================================================================== */
+    function getGameArt(id) {
+      if (id === 'imposter') {
+        return `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="impg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c222a"/><stop offset="100%" stop-color="#0b0c10"/></linearGradient></defs>
+          <rect width="320" height="180" fill="url(#impg)"/>
+          <circle cx="160" cy="70" r="88" fill="#2c3542" opacity="0.24"/>
+          <g opacity="0.58" fill="#12161c">
+            <ellipse cx="92" cy="78" rx="18" ry="20"/><path d="M52 180c4-46 18-70 40-70s36 24 40 70z"/>
+            <ellipse cx="228" cy="78" rx="18" ry="20"/><path d="M188 180c4-46 18-70 40-70s36 24 40 70z"/>
+          </g>
+          <g fill="#08090c" stroke="#3f4a59" stroke-width="1" stroke-opacity="0.5">
+            <path d="M132 58h56l-10-20c-8-4-28-4-36 0z"/>
+            <rect x="118" y="56" width="84" height="7" rx="3.5"/>
+            <ellipse cx="160" cy="78" rx="22" ry="23"/>
+            <path d="M108 180c6-52 24-76 52-76s46 24 52 76z"/>
+          </g>
+          <path d="M148 112l12 18 12-18" fill="none" stroke="#9aa8ba" stroke-opacity="0.45" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (id === 'alias') {
+        return `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="alg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#202026"/><stop offset="100%" stop-color="#0f0f13"/></linearGradient></defs>
+          <rect width="320" height="180" fill="url(#alg)"/>
+          <rect x="64" y="34" width="108" height="114" rx="16" transform="rotate(-11 118 91)" fill="#18181d" stroke="rgba(255,255,255,0.1)"/>
+          <g transform="rotate(-11 118 91)" fill="rgba(255,255,255,0.18)">
+            <rect x="86" y="64" width="60" height="7" rx="3.5"/><rect x="86" y="82" width="44" height="7" rx="3.5"/><rect x="86" y="100" width="52" height="7" rx="3.5"/>
+          </g>
+          <rect x="150" y="32" width="108" height="114" rx="16" transform="rotate(9 204 89)" fill="#24242c" stroke="rgba(255,255,255,0.16)"/>
+          <text x="204" y="102" transform="rotate(9 204 89)" text-anchor="middle" fill="#e4e4ea" fill-opacity="0.72" font-family="Inter, sans-serif" font-size="44" font-weight="700">Aa</text>
+        </svg>`;
+      }
+      if (id === 'would_you_rather') {
+        return `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <rect width="320" height="180" fill="#17171c"/>
+          <path d="M0 0h176L144 180H0z" fill="#232024"/>
+          <path d="M176 0h144v180H144z" fill="#1c2228"/>
+          <line x1="176" y1="0" x2="144" y2="180" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+          <rect x="64" y="62" width="56" height="56" rx="14" transform="rotate(-8 92 90)" fill="#b86b6b" fill-opacity="0.45" stroke="#d97a7a" stroke-opacity="0.5"/>
+          <circle cx="226" cy="90" r="29" fill="#5c8ab8" fill-opacity="0.42" stroke="#7aa8d9" stroke-opacity="0.5"/>
+        </svg>`;
+      }
+      if (id === 'most_likely') {
+        return `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <rect width="320" height="180" fill="#141418"/>
+          <g fill="#2b2b33">
+            <circle cx="96" cy="86" r="18"/><path d="M64 166c4-32 16-48 32-48s28 16 32 48z"/>
+            <circle cx="224" cy="86" r="18"/><path d="M192 166c4-32 16-48 32-48s28 16 32 48z"/>
+            <circle cx="160" cy="74" r="22" fill="#3a3a45"/><path d="M122 166c5-38 19-56 38-56s33 18 38 56z" fill="#3a3a45"/>
+          </g>
+          <text x="160" y="42" text-anchor="middle" fill="#F5F5F7" fill-opacity="0.5" font-size="24" font-weight="700">?</text>
+          <text x="96" y="54" text-anchor="middle" fill="#B5B5BA" fill-opacity="0.35" font-size="18" font-weight="700">?</text>
+          <text x="224" y="54" text-anchor="middle" fill="#B5B5BA" fill-opacity="0.35" font-size="18" font-weight="700">?</text>
+        </svg>`;
+      }
+      // Shaxmat
+      return `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="320" height="180" fill="#121316"/>
+        <g opacity="0.22">
+          <rect x="0" y="120" width="40" height="40" fill="#fff"/><rect x="80" y="120" width="40" height="40" fill="#fff"/>
+          <rect x="160" y="120" width="40" height="40" fill="#fff"/><rect x="240" y="120" width="40" height="40" fill="#fff"/>
+          <rect x="40" y="160" width="40" height="40" fill="#fff"/><rect x="120" y="160" width="40" height="40" fill="#fff"/>
+          <rect x="200" y="160" width="40" height="40" fill="#fff"/><rect x="280" y="160" width="40" height="40" fill="#fff"/>
+        </g>
+        <text x="160" y="126" text-anchor="middle" fill="#e5e5eb" fill-opacity="0.82" font-size="96" font-family="serif">♞</text>
+      </svg>`;
+    }
+
+    /* =====================================================================
+       3. PROVISIONAL FIXTURE DATA & GAME CONFIGS (Explicitly local demo)
+    ===================================================================== */
+    const GAMES = [
+      {
+        id: 'imposter',
+        name: 'Imposter',
+        shortDesc: 'Yashirin o‘yinchini aniqlang va jamoangiz bilan g‘alaba qozoning.',
+        category: 'Mantiqiy',
+        categoryLabel: 'Mantiqiy o‘yin',
+        minPlayers: 4,
+        maxPlayers: 10,
+        playersLabel: '4–10 o‘yinchi',
+        durationMin: 8,
+        durationMax: 12,
+        durationLabel: '8–12 daqiqa',
+        modes: ['friends', 'random', 'competitive'],
+        deviceModes: ['multi', 'shared'],
+        available: true,
+        isRatedEligible: true,
+        provisionalNote: 'Parametrlar GDD prototip loyihasi sifatida kiritilgan.',
+        rules: [
+          'Rollarni oling',
+          'Signallar orqali javob bering',
+          'Javoblarni muhokama qiling',
+          'Yashirin o‘yinchiga ovoz bering'
+        ],
+        detailedRules: 'Har bir raundda bir ishtirokchi yashirin o‘yinchi (Imposter) bo‘ladi va maxfiy so‘zni ko‘rmaydi. Qolgan barcha o‘yinchilarga bir xil so‘z beriladi. Ikki bosqichda qisqa signal javoblar beriladi, so‘ng barcha javoblar muhokama uchun ochiladi. Ovoz berishda durang chiqsa, qayta ovoz berish (tie-break) o‘tkaziladi.',
+        completionRate: 0.91,
+        replayRate: 0.84,
+        recentActivityScore: 0.88
+      },
+      {
+        id: 'alias',
+        name: 'Alias',
+        shortDesc: 'Jamoangizga so‘zlarni taqiqlangan ildizlarsiz tez va aniq tushuntiring.',
+        category: 'So‘z o‘yinlari',
+        categoryLabel: 'So‘z o‘yini',
+        minPlayers: 4,
+        maxPlayers: 12,
+        playersLabel: '4–12 o‘yinchi',
+        durationMin: 10,
+        durationMax: 15,
+        durationLabel: '10–15 daqiqa',
+        modes: ['friends', 'random'],
+        deviceModes: ['multi', 'shared'],
+        available: true,
+        isRatedEligible: false,
+        provisionalNote: 'Prototip qoidalari yakuniy tasdiqlanmagan.',
+        rules: [
+          'Jamoalarga bo‘lining',
+          'So‘zni boshqa so‘zlar bilan tushuntiring',
+          'Vaqt tugaguncha ball to‘plang',
+          'Eng ko‘p ball olgan jamoa g‘olib'
+        ],
+        detailedRules: 'Jamoa sardori ekrandagi so‘zni aytmasdan, uning ma’nosini tez tushuntiradi. Topilgan har bir so‘z +1 ball beradi. O‘tkazib yuborilgan so‘zlar raund yakunida ball bermaydi. Ishchi qoidalar o‘zgartirilishi mumkin.',
+        completionRate: 0.86,
+        replayRate: 0.78,
+        recentActivityScore: 0.74
+      },
+      {
+        id: 'would_you_rather',
+        name: 'Qaysi birini tanlaysan?',
+        shortDesc: 'Ikki qiziqarli variantdan birini tanlang va davra fikrini ko‘ring.',
+        category: 'Jamoaviy',
+        categoryLabel: 'Jamoaviy o‘yin',
+        minPlayers: 2,
+        maxPlayers: 10,
+        playersLabel: '2–10 o‘yinchi',
+        durationMin: 5,
+        durationMax: 10,
+        durationLabel: '5–10 daqiqa',
+        modes: ['friends', 'random'],
+        deviceModes: ['multi', 'shared'],
+        available: true,
+        isRatedEligible: false,
+        provisionalNote: 'Erkin suhbat va davra uchun mo‘ljallangan.',
+        rules: [
+          'Savolni birgalikda o‘qing',
+          'Ikki variantdan birini tanlang',
+          'Davra natijalarini ko‘ring',
+          'Tanlov sababini muhokama qiling'
+        ],
+        detailedRules: 'Bu o‘yinda raqobatli ball majburiy emas. Ishtirokchilar bir xil savolga ovoz beradi va so‘ngra qanday tanlov ko‘pchilikka ma’qul kelgani ko‘rsatiladi.',
+        completionRate: 0.94,
+        replayRate: 0.69,
+        recentActivityScore: 0.65
+      },
+      {
+        id: 'most_likely',
+        name: 'Kim ko‘proq?',
+        shortDesc: 'Savolga qarab davradagi eng mos ishtirokchini tanlang.',
+        category: 'Jamoaviy',
+        categoryLabel: 'Jamoaviy o‘yin',
+        minPlayers: 3,
+        maxPlayers: 12,
+        playersLabel: '3–12 o‘yinchi',
+        durationMin: 8,
+        durationMax: 12,
+        durationLabel: '8–12 daqiqa',
+        modes: ['friends', 'random'],
+        deviceModes: ['multi', 'shared'],
+        available: true,
+        isRatedEligible: false,
+        provisionalNote: 'Savollar ro‘yxati lokal demo ma’lumot.',
+        rules: [
+          'Davra savolini o‘qing',
+          'Eng mos o‘yinchini tanlang',
+          'Ovozlar taqsimotini ko‘ring',
+          'Keyingi savolga o‘ting'
+        ],
+        detailedRules: 'Barcha ishtirokchilar yashirin tarzda kim savolga ko‘proq mos kelishini tanlaydi. So‘ngra natija ko‘rsatiladi. Shaxsiy javoblar umumiy ulashish kartasiga chiqarilmaydi.',
+        completionRate: 0.89,
+        replayRate: 0.72,
+        recentActivityScore: 0.61
+      },
+      {
+        id: 'chess',
+        name: 'Shaxmat',
+        shortDesc: 'Klassik strategik bahs — taymer, yurishlar tarixi va Elo reyting.',
+        category: 'Strategik',
+        categoryLabel: 'Strategik o‘yin',
+        minPlayers: 2,
+        maxPlayers: 2,
+        playersLabel: '2 o‘yinchi',
+        durationMin: 10,
+        durationMax: 30,
+        durationLabel: '10–30 daqiqa',
+        modes: ['friends', 'random', 'competitive'],
+        deviceModes: ['multi', 'shared'],
+        available: true,
+        isRatedEligible: true,
+        provisionalNote: 'Shaxmat qoidalari prototip darajasida; reyting demo rejimida.',
+        rules: [
+          'Vaqt nazoratini tanlang',
+          'Navbat bilan yurish qiling',
+          'Durang taklif qiling yoki taslim bo‘ling',
+          'Yurishlar tarixini ko‘ring'
+        ],
+        detailedRules: 'Prototipdagi shaxmat taxtasida asosiy qonuniy yurishlar (piyoda, ot, fil, rux, farzin, shoh) tekshiriladi. Rokirovka va en passant kabi murakkab qoidalar server versiyasida to‘liq kutubxona (masalan chess.js) orqali ishga tushiriladi.',
+        completionRate: 0.82,
+        replayRate: 0.87,
+        recentActivityScore: 0.79
+      }
+    ];
+
+    const DEMO_PLAYERS = ['Abdulaziz', 'Madina', 'Sardor', 'Nilufar', 'Jasur', 'Dilnoza'];
+
+    const FIXTURE_HISTORY = [
+      { id: 'r1', gameId: 'imposter', game: 'Imposter', when: 'Bugun', delta: 25, isRated: true, outcome: 'G‘alaba' },
+      { id: 'r2', gameId: 'alias', game: 'Alias', when: 'Kecha', delta: -10, isRated: false, outcome: 'Yakunlandi' },
+      { id: 'r3', gameId: 'chess', game: 'Shaxmat', when: '2 kun oldin', delta: 14, isRated: true, outcome: 'G‘alaba' }
+    ];
+
+    const FIXTURE_LEADERBOARD = {
+      activity: [
+        { name: 'Sardor M.', points: 1420, games: 34, isFriend: true },
+        { name: 'Abdulaziz', points: 1285, games: 29, isFriend: true, isMe: true },
+        { name: 'Madina T.', points: 1190, games: 26, isFriend: true },
+        { name: 'Jasur K.', points: 1040, games: 22, isFriend: false },
+        { name: 'Nilufar A.', points: 980, games: 19, isFriend: true }
+      ],
+      chessElo: [
+        { name: 'Temur R.', elo: 1640, games: 18, isFriend: false },
+        { name: 'Abdulaziz', elo: 1524, games: 12, isFriend: true, isMe: true },
+        { name: 'Jasur K.', elo: 1495, games: 15, isFriend: false },
+        { name: 'Sardor M.', elo: 1410, games: 9, isFriend: true }
+      ],
+      imposterSkill: [
+        { name: 'Madina T.', elo: 1380, games: 14, isFriend: true },
+        { name: 'Sardor M.', elo: 1320, games: 16, isFriend: true },
+        { name: 'Abdulaziz', elo: 1295, games: 11, isFriend: true, isMe: true },
+        { name: 'Dilnoza S.', elo: 1210, games: 8, isFriend: false }
+      ]
+    };
+
+    const FIXTURE_GROUPS = [
+      { id: 'g1', name: 'Chilonzor Davra', members: ['Abdulaziz', 'Sardor', 'Madina', 'Jasur'], lastGame: 'Imposter · Bugun', pastGames: ['Imposter #124', 'Alias #089', 'Kim ko‘proq? #041'], sharedDevice: true },
+      { id: 'g2', name: 'Kursdoshlar', members: ['Abdulaziz', 'Nilufar', 'Dilnoza'], lastGame: 'Qaysi birini tanlaysan? · 3 kun oldin', pastGames: ['Qaysi birini tanlaysan? #012', 'Alias #055'], sharedDevice: false }
+    ];
+
+    const FIXTURE_SUGGESTIONS = [
+      { id: 's1', title: 'Mafia (Toshkent edition)', desc: 'Maxsus rollar va qisqartirilgan kecha raundi bilan.', status: 'Ko‘rib chiqilmoqda', votes: 18, voted: false },
+      { id: 's2', title: 'So‘z zanjiri', desc: 'Oxirgi harfdan davom ettiriladigan tezkor so‘z o‘yini.', status: 'Tasdiqlandi', votes: 27, voted: true },
+      { id: 's3', title: 'Xotira juftligi', desc: 'Bir xil kartalarni eng tez topish bo‘yicha bellashuv.', status: 'Yuborildi', votes: 9, voted: false },
+      { id: 's4', title: 'Pul tikishli viktorina', desc: 'Haqiqiy pul bilan savol-javob.', status: 'Rad etildi', votes: 2, voted: false }
+    ];
+
+    const IMPOSTER_PACK = {
+      secretWord: 'Choyxona',
+      prompt1: 'Bu joyda ko‘pincha qaysi narsa bo‘ladi?',
+      prompt2: 'Bu yerga borsangiz, birinchi nima qilasiz?',
+      demoAnswers1: {
+        Madina: 'Issiq non va ko‘k choy',
+        Sardor: 'Uzun stollar va do‘stlar davrasi',
+        Jasur: 'Osh tayyorlanadigan joy'
+      },
+      demoAnswers2: {
+        Madina: 'Joy band qilib choy buyurtma qilaman',
+        Sardor: 'Hamma bilan salomlashib o‘tiraman',
+        Jasur: 'Atrofga qarab yaxshi joy izlayman'
+      }
+    };
+
+    const ALIAS_WORDS = ['Samoviy', 'Metro', 'Lag‘mon', 'Toshkent', 'Kamalak', 'Futbol', 'Kitob', 'Bozor', 'Shashka', 'Musiqa', 'Qish', 'Daryo'];
+    const WYR_PROMPTS = [
+      { q: 'Qaysi birini tanlaysan?', a: 'Har doim vaqtidan 15 daqiqa oldin kelish', b: 'Har doim biroz kechikib kelish', pa: 72 },
+      { q: 'Qaysi birini tanlaysan?', a: 'Bir yil telefonsiz yashash', b: 'Bir yil sevimli ovqatingni yemaslik', pa: 41 },
+      { q: 'Qaysi birini tanlaysan?', a: 'Tog‘da tinch dam olish', b: 'Dengiz bo‘yida faol sayohat', pa: 56 }
+    ];
+    const MOST_LIKELY_PROMPTS = [
+      'Kim safarda birinchi bo‘lib yo‘ldan adashadi?',
+      'Kim eng tez do‘st topa oladi?',
+      'Kim so‘nggi daqiqada reja tuzishni yaxshi ko‘radi?'
+    ];
+
+    /* =====================================================================
+       4. DETERMINISTIC RECOMMENDATION ENGINE (No LLM / No external APIs)
+    ===================================================================== */
+    const RecommendationEngine = {
+      rank(games, ctx) {
+        if (ctx.sysState === 'loading') return { state: 'loading', items: [] };
+        if (ctx.sysState === 'rec_error') return { state: 'fallback', items: games.slice(0, 2) };
+
+        // Step 1: Hard eligibility filters
+        const eligible = games.filter(g => {
+          if (!g.available) return false;
+          if (ctx.mode && !g.modes.includes(ctx.mode)) return false;
+          if (ctx.groupSize && (ctx.groupSize < g.minPlayers || ctx.groupSize > g.maxPlayers)) return false;
+          if (ctx.maxDuration && g.durationMin > ctx.maxDuration) return false;
+          if (ctx.deviceMode && !g.deviceModes.includes(ctx.deviceMode)) return false;
+          return true;
+        });
+
+        if (eligible.length === 0) return { state: 'empty', items: [] };
+
+        // Step 2: Deterministic ranking (provisional weights)
+        const ranked = eligible.map(g => {
+          let score = 0;
+          if (ctx.isNewUser) {
+            // Cold-start weighting favors fast, approachable games
+            score = g.completionRate * 0.45 + g.replayRate * 0.25 + (g.durationMin <= 10 ? 0.3 : 0.1);
+          } else {
+            const historyBoost = ctx.historyGameIds.includes(g.id) ? 0.22 : 0.05;
+            const prefBoost = ctx.preferredCategories.includes(g.category) ? 0.2 : 0;
+            const modeBoost = ctx.mode === 'competitive' && g.isRatedEligible ? 0.25 : 0;
+            score = historyBoost + prefBoost + modeBoost + g.completionRate * 0.15 + g.replayRate * 0.12 + g.recentActivityScore * 0.1;
+          }
+          return { game: g, score };
+        }).sort((a, b) => b.score - a.score);
+
+        return { state: 'ok', items: ranked.map(x => x.game) };
+      }
+    };
+
+    /* =====================================================================
+       5. CENTRAL APPLICATION STATE
+    ===================================================================== */
+    const state = {
+      // Navigation
+      screen: 'home',
+      stack: [],
+      activeTab: 'home',
+      sheet: null, // null | 'mode' | 'filters' | 'rules' | 'report' | 'chess_draw' | 'reviewer_menu'
+
+      // Mode & context preserved across flows
+      selectedMode: null, // null | 'friends' | 'random' | 'competitive'
+      catalogContext: 'browse', // 'browse' | 'friends' | 'random' | 'competitive'
+      selectedGameId: 'imposter',
+      selectedGroupId: null,
+
+      // Reviewer / prototype state switches
+      isNewUser: false,
+      hasActiveGame: true,
+      sysState: 'normal', // normal | loading | empty | error | offline | reconnecting | invalid_invite | expired_room | room_full | game_cancelled | matchmaking_timeout | rec_error
+      lbEmpty: false,
+
+      // Search & Filters
+      search: '',
+      category: 'Barchasi',
+      filters: {
+        groupSize: null,
+        maxDuration: null,
+        deviceMode: null
+      },
+
+      // Room (Friends Play)
+      room: {
+        code: 'IMPOSTER-124',
+        gameId: 'imposter',
+        playerLimit: 6,
+        rounds: 2,
+        visibility: 'invite', // invite | group
+        sharedDevice: false,
+        participants: [
+          { name: 'Abdulaziz', isHost: true, ready: true, connected: true },
+          { name: 'Madina', isHost: false, ready: true, connected: true },
+          { name: 'Sardor', isHost: false, ready: false, connected: true },
+          { name: 'Jasur', isHost: false, ready: true, connected: false }
+        ],
+        lobbyState: 'waiting' // waiting | full | disconnected | host_unavailable | expired
+      },
+
+      // Matchmaking (Random Play - explicitly simulated)
+      matchmaking: {
+        gameId: 'imposter',
+        timer: 0,
+        status: 'prefs', // prefs | searching | found | timeout
+        opponent: 'Dilnoza S.'
+      },
+
+      // Active Imposter Demo
+      imposter: {
+        phase: 'role', // role | signal1 | waiting1 | signal2 | discussion | voting | tiebreak | results
+        isHidden: true, // toggleable in demo for testing
+        roleRevealed: false,
+        ans1: '',
+        ans2: '',
+        vote: null,
+        tieCandidates: ['Abdulaziz', 'Jasur'],
+        timerSec: 45,
+        revealedSuspect: 'Abdulaziz'
+      },
+
+      // Alias Demo
+      alias: {
+        wordIdx: 0,
+        scoreA: 0,
+        scoreB: 0,
+        skipped: 0,
+        timeLeft: 45,
+        activeTeam: 'A'
+      },
+
+      // WYR & Most Likely Demos
+      wyr: { idx: 0, picked: null },
+      mostLikely: { idx: 0, picked: null },
+
+      // Chess Demo
+      chess: {
+        board: null,
+        turn: 'w',
+        selected: null,
+        legalMoves: [],
+        lastMove: null,
+        history: [],
+        whiteTime: 600,
+        blackTime: 600,
+        winner: null,
+        statusText: 'Oqlar navbati'
+      },
+
+      // Results Payload
+      lastResult: null,
+
+      // Leaderboard
+      lbTab: 'overall', // overall | friends | by_game
+      lbGameFilter: 'chess',
+
+      // Suggestions
+      suggestions: [...FIXTURE_SUGGESTIONS],
+      suggDraftTitle: '',
+      suggDraftDesc: '',
+
+      // Settings
+      settings: {
+        sound: true,
+        notifications: true,
+        reducedMotion: false,
+        language: 'uz',
+        privateProfile: false
+      },
+
+      // Recent results history
+      history: [...FIXTURE_HISTORY],
+
+      // Toast
+      toast: null
+    };
+
+    let activeInterval = null;
+    let toastTimer = null;
+
+    function clearTimers() {
+      if (activeInterval) {
+        clearInterval(activeInterval);
+        activeInterval = null;
+      }
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      renderToast();
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        state.toast = null;
+        renderToast();
+      }, 2400);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Nusxa olindi')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Nusxa olindi'); } catch { showToast('Nusxalab bo‘lmadi'); }
+      document.body.removeChild(ta);
+    }
+
+    /* =====================================================================
+       6. CHESS RULES ENGINE (Clean prototype rules for all pieces)
+    ===================================================================== */
+    const PIECE_GLYPH = {
+      K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
+      k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
+    };
+
+    function initChess() {
+      state.chess.board = [
+        ['r','n','b','q','k','b','n','r'],
+        ['p','p','p','p','p','p','p','p'],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        ['P','P','P','P','P','P','P','P'],
+        ['R','N','B','Q','K','B','N','R']
+      ];
+      state.chess.turn = 'w';
+      state.chess.selected = null;
+      state.chess.legalMoves = [];
+      state.chess.lastMove = null;
+      state.chess.history = [];
+      state.chess.whiteTime = 600;
+      state.chess.blackTime = 600;
+      state.chess.winner = null;
+      state.chess.statusText = 'Oqlar navbati';
+    }
+
+    function isWhite(p) { return p && p === p.toUpperCase(); }
+    function pieceColor(p) { return !p ? null : (isWhite(p) ? 'w' : 'b'); }
+
+    function getPseudoMoves(board, r, c) {
+      const p = board[r][c];
+      if (!p) return [];
+      const col = pieceColor(p);
+      const t = p.toLowerCase();
+      const moves = [];
+      const add = (nr, nc) => {
+        if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
+        const target = board[nr][nc];
+        if (!target) { moves.push([nr, nc]); return true; }
+        if (pieceColor(target) !== col) moves.push([nr, nc]);
+        return false;
+      };
+
+      if (t === 'p') {
+        const dir = col === 'w' ? -1 : 1;
+        const start = col === 'w' ? 6 : 1;
+        if (r + dir >= 0 && r + dir < 8 && !board[r + dir][c]) {
+          moves.push([r + dir, c]);
+          if (r === start && !board[r + 2 * dir][c]) moves.push([r + 2 * dir, c]);
+        }
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] && pieceColor(board[nr][nc]) !== col) {
+            moves.push([nr, nc]);
+          }
+        }
+      } else if (t === 'n') {
+        [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => add(r + dr, c + dc));
+      } else if (t === 'k') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) add(r + dr, c + dc);
+      } else {
+        const dirs = [];
+        if (t === 'r' || t === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (t === 'b' || t === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (add(nr, nc)) { nr += dr; nc += dc; }
+        }
+      }
+      return moves;
+    }
+
+    function sqName(r, c) { return 'abcdefgh'[c] + (8 - r); }
+
+    function handleChessTap(r, c) {
+      if (state.chess.winner) return;
+      const b = state.chess.board;
+      const sel = state.chess.selected;
+      if (sel && state.chess.legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
+        const [sr, sc] = sel;
+        const moving = b[sr][sc];
+        const captured = b[r][c];
+        b[r][c] = moving;
+        b[sr][sc] = null;
+        if (moving === 'P' && r === 0) b[r][c] = 'Q';
+        if (moving === 'p' && r === 7) b[r][c] = 'q';
+        state.chess.lastMove = [[sr, sc], [r, c]];
+        state.chess.history.push(`${PIECE_GLYPH[moving]} ${sqName(sr, sc)}–${sqName(r, c)}${captured ? '×' : ''}`);
+        state.chess.selected = null;
+        state.chess.legalMoves = [];
+        if (captured && captured.toLowerCase() === 'k') {
+          state.chess.winner = state.chess.turn === 'w' ? 'Abdulaziz (Oqlar)' : 'Temur R. (Qoralar)';
+          state.chess.statusText = 'O‘yin tugadi';
+          finishGame({
+            gameId: 'chess',
+            title: 'Shaxmat',
+            winner: state.chess.winner,
+            isRated: state.selectedMode === 'competitive',
+            delta: state.selectedMode === 'competitive' ? (state.chess.turn === 'w' ? 16 : -14) : 0,
+            summary: `${state.chess.history.length} ta yurish bilan yakunlandi`
+          });
+          return;
+        }
+        state.chess.turn = state.chess.turn === 'w' ? 'b' : 'w';
+        state.chess.statusText = state.chess.turn === 'w' ? 'Oqlar navbati' : 'Qoralar navbati';
+        render();
+        return;
+      }
+
+      const p = b[r][c];
+      if (p && pieceColor(p) === state.chess.turn) {
+        state.chess.selected = [r, c];
+        state.chess.legalMoves = getPseudoMoves(b, r, c);
+      } else {
+        state.chess.selected = null;
+        state.chess.legalMoves = [];
+      }
+      render();
+    }
+
+    function fmtClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* =====================================================================
+       7. NAVIGATION HELPERS
+    ===================================================================== */
+    function getGame(id) { return GAMES.find(g => g.id === id) || GAMES[0]; }
+
+    function modeLabel(mode) {
+      if (mode === 'friends') return 'Do‘stlar bilan';
+      if (mode === 'random') return 'Tasodifiy o‘yin';
+      if (mode === 'competitive') return 'Raqobat';
+      return '';
+    }
+
+    function navigate(screen, opts = {}) {
+      clearTimers();
+      if (!opts.replace && state.screen !== screen) {
+        state.stack.push({
+          screen: state.screen,
+          activeTab: state.activeTab,
+          selectedGameId: state.selectedGameId,
+          catalogContext: state.catalogContext
+        });
+      }
+      state.screen = screen;
+      state.sheet = null;
+      if (opts.tab) state.activeTab = opts.tab;
+      if (opts.gameId) state.selectedGameId = opts.gameId;
+      if (opts.context) state.catalogContext = opts.context;
+      if (opts.mode !== undefined) state.selectedMode = opts.mode;
+
+      if (screen === 'play_chess' && !state.chess.board) initChess();
+      if (screen === 'play_chess') startChessClock();
+      if (screen === 'play_alias') startAliasTimer();
+      if (screen === 'matchmaking' && state.matchmaking.status === 'searching') startMatchmakingTimer();
+
+      render();
+      const vp = document.getElementById('viewport');
+      if (vp) vp.scrollTop = 0;
+    }
+
+    function goBack() {
+      clearTimers();
+      state.sheet = null;
+      if (state.stack.length > 0) {
+        const prev = state.stack.pop();
+        state.screen = prev.screen;
+        state.activeTab = prev.activeTab;
+        state.selectedGameId = prev.selectedGameId;
+        state.catalogContext = prev.catalogContext;
+      } else {
+        state.screen = 'home';
+        state.activeTab = 'home';
+      }
+      render();
+    }
+
+    function goTab(tab) {
+      clearTimers();
+      state.sheet = null;
+      state.sysState = 'normal';
+      if (tab === 'play') {
+        state.sheet = 'mode';
+        renderSheet();
+        return;
+      }
+      state.stack = [];
+      state.activeTab = tab;
+      if (tab === 'home') { state.selectedMode = null; state.screen = 'home'; }
+      if (tab === 'games') { state.selectedMode = null; state.catalogContext = 'browse'; state.screen = 'catalog'; }
+      if (tab === 'rank') { state.screen = 'leaderboard'; }
+      if (tab === 'profile') { state.screen = 'profile'; }
+      render();
+    }
+
+    function finishGame(payload) {
+      clearTimers();
+      state.lastResult = payload;
+      if (payload.isRated || payload.gameId === 'imposter' || payload.gameId === 'alias') {
+        state.history.unshift({
+          id: 'h_' + Date.now(),
+          gameId: payload.gameId,
+          game: payload.title,
+          when: 'Hozir',
+          delta: payload.delta || 0,
+          isRated: !!payload.isRated,
+          outcome: payload.winner
+        });
+      }
+      navigate('results');
+    }
+
+    function startChessClock() {
+      clearTimers();
+      activeInterval = setInterval(() => {
+        if (state.screen !== 'play_chess' || state.chess.winner) return;
+        if (state.chess.turn === 'w') state.chess.whiteTime = Math.max(0, state.chess.whiteTime - 1);
+        else state.chess.blackTime = Math.max(0, state.chess.blackTime - 1);
+        const wc = document.getElementById('clockW');
+        const bc = document.getElementById('clockB');
+        if (wc) wc.textContent = fmtClock(state.chess.whiteTime);
+        if (bc) bc.textContent = fmtClock(state.chess.blackTime);
+      }, 1000);
+    }
+
+    function startAliasTimer() {
+      clearTimers();
+      activeInterval = setInterval(() => {
+        if (state.screen !== 'play_alias') return;
+        if (state.alias.timeLeft > 0) {
+          state.alias.timeLeft--;
+          const el = document.getElementById('aliasClock');
+          if (el) el.textContent = `${state.alias.timeLeft}s`;
+        } else {
+          clearTimers();
+          finishGame({
+            gameId: 'alias',
+            title: 'Alias',
+            winner: state.alias.scoreA >= state.alias.scoreB ? 'A jamoa' : 'B jamoa',
+            isRated: false,
+            delta: 0,
+            summary: `Natija: A jamoa ${state.alias.scoreA} · B jamoa ${state.alias.scoreB}`
+          });
+        }
+      }, 1000);
+    }
+
+    function startMatchmakingTimer() {
+      clearTimers();
+      state.matchmaking.timer = 0;
+      activeInterval = setInterval(() => {
+        if (state.screen !== 'matchmaking' || state.matchmaking.status !== 'searching') return;
+        state.matchmaking.timer++;
+        const el = document.getElementById('mmTimer');
+        if (el) el.textContent = `${state.matchmaking.timer}s`;
+        if (state.matchmaking.timer >= 3) {
+          clearTimers();
+          state.matchmaking.status = 'found';
+          render();
+        }
+      }, 1000);
+    }
+
+    /* =====================================================================
+       8. SCREEN RENDERERS
+    ===================================================================== */
+    function renderSystemState(type) {
+      const configs = {
+        loading: null,
+        offline: { icon: ICONS.wifiOff, title: 'Internet aloqasi yo‘q', desc: 'Tarmoqni tekshirib, qayta urinib ko‘ring.', btn: 'Qayta urinish', action: () => { state.sysState = 'normal'; render(); } },
+        reconnecting: { icon: ICONS.clock, title: 'Qayta ulanmoqda…', desc: 'Sessiya holati tiklanmoqda. Iltimos kuting.', btn: 'Bekor qilish', action: () => { state.sysState = 'normal'; render(); } },
+        error: { icon: ICONS.alert, title: 'Xatolik yuz berdi', desc: 'Ma’lumotlarni yuklab bo‘lmadi. Bu lokal prototip simulyatsiyasi.', btn: 'Qayta yuklash', action: () => { state.sysState = 'normal'; render(); } },
+        empty: { icon: ICONS.games, title: 'Ma’lumot topilmadi', desc: 'Hozircha bu bo‘limda ko‘rsatish uchun ma’lumot yo‘q.', btn: 'Bosh sahifaga qaytish', action: () => { state.sysState = 'normal'; goTab('home'); } },
+        invalid_invite: { icon: ICONS.alert, title: 'Taklif havolasi noto‘g‘ri', desc: 'Bu havola orqali xonani topib bo‘lmadi.', btn: 'Bosh sahifaga qaytish', action: () => { state.sysState = 'normal'; goTab('home'); } },
+        expired_room: { icon: ICONS.clock, title: 'Xona muddati tugagan', desc: 'Bu xona yopilgan. Yangi xona yarating.', btn: 'Yangi xona ochish', action: () => { state.sysState = 'normal'; navigate('room_settings', { mode: 'friends', gameId: 'imposter' }); } },
+        room_full: { icon: ICONS.friends, title: 'Xona to‘lgan', desc: 'Barcha o‘rinlar band. Boshqa xona yoki tasodifiy o‘yinni tanlang.', btn: 'Tasodifiy o‘yin', action: () => { state.sysState = 'normal'; navigate('matchmaking', { mode: 'random' }); } },
+        game_cancelled: { icon: ICONS.alert, title: 'O‘yin bekor qilindi', desc: 'Xona egasi o‘yinni to‘xtatdi.', btn: 'O‘yinlar katalogi', action: () => { state.sysState = 'normal'; goTab('games'); } },
+        matchmaking_timeout: { icon: ICONS.clock, title: 'Raqib topilmadi', desc: 'Hozircha mos o‘yinchilar topilmadi. Qayta urinib ko‘ring.', btn: 'Qayta qidirish', action: () => { state.sysState = 'normal'; state.matchmaking.status = 'searching'; navigate('matchmaking'); } }
+      };
+
+      if (type === 'loading') {
+        return `
+          <div style="padding-top:18px;">
+            <div class="skel" style="height:28px;width:48%;margin-bottom:18px;"></div>
+            <div class="skel" style="height:54px;border-radius:999px;margin-bottom:14px;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;">
+              <div class="skel" style="height:58px;"></div><div class="skel" style="height:58px;"></div>
+            </div>
+            <div class="skel" style="height:76px;margin-bottom:22px;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="skel" style="height:112px;"></div><div class="skel" style="height:112px;"></div>
+            </div>
+          </div>`;
+      }
+
+      const c = configs[type] || configs.error;
+      window._sysAction = c.action;
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:460px;padding:24px 12px;">
+          <div class="mode-badge" style="width:62px;height:62px;margin-bottom:16px;">${c.icon}</div>
+          <h2 style="margin:0 0 8px;font-size:19px;font-weight:700;">${c.title}</h2>
+          <p style="margin:0 0 22px;font-size:13.5px;color:var(--text-muted);line-height:1.45;max-width:260px;">${c.desc}</p>
+          <button class="btn-primary" style="max-width:240px;height:48px;" onclick="window._sysAction()">${c.btn}</button>
+        </div>`;
+    }
+
+    function renderHome() {
+      const rec = RecommendationEngine.rank(GAMES, {
+        isNewUser: state.isNewUser,
+        historyGameIds: state.history.map(h => h.gameId),
+        preferredCategories: ['Mantiqiy', 'So‘z o‘yinlari'],
+        mode: null,
+        sysState: state.sysState
+      });
+
+      const activeBlock = (!state.isNewUser && state.hasActiveGame) ? `
+        <div class="section-head"><h3 class="section-title">Davom etayotgan o‘yin</h3></div>
+        <div class="card card-tight" style="display:flex;align-items:center;gap:11px;">
+          <div class="avatar-stack">
+            <div class="avatar-mini" style="background:#2d343d;">M</div>
+            <div class="avatar-mini" style="background:#3a312c;">S</div>
+            <div class="avatar-mini" style="background:#2a3038;">J</div>
+          </div>
+          <div class="row-main">
+            <div class="row-title" style="font-size:13.5px;">Imposter #124 <span style="color:var(--text-dim);font-weight:500;">· 8/10 o‘yinchi</span></div>
+            <div class="status-inline" style="margin-top:2px;"><span class="dot dot-green"></span> Jarayonda</div>
+          </div>
+          <button class="pill-sm" onclick="navigate('lobby', { mode: 'friends', gameId: 'imposter' })">Kirish</button>
+        </div>` : '';
+
+      const recBlock = rec.state === 'loading'
+        ? `<div class="games-2col"><div class="skel" style="height:112px;"></div><div class="skel" style="height:112px;"></div></div>`
+        : rec.state === 'empty'
+        ? `<div class="card" style="font-size:13px;color:var(--text-muted);">Hozircha mos o‘yin topilmadi.</div>`
+        : `
+          ${rec.state === 'fallback' ? `<div class="notice-strip">Shaxsiy tavsiyalar vaqtincha mavjud emas. Asosiy o‘yinlar ko‘rsatilmoqda.</div>` : ''}
+          <div class="games-2col">
+            ${rec.items.slice(0, 4).map(g => `
+              <button class="game-card-mini" onclick="navigate('game_details', { gameId: '${g.id}', mode: null })">
+                <div class="art-bg">${getGameArt(g.id)}</div>
+                <div class="art-scrim"></div>
+                <div class="g-content">
+                  <div class="g-title">${g.name}</div>
+                  <div class="g-meta">${g.playersLabel}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>`;
+
+      const recentBlock = (!state.isNewUser && state.history.length > 0) ? `
+        <div class="section-head">
+          <h3 class="section-title">Oxirgi natijalar</h3>
+          <button class="section-link" onclick="goTab('rank')">Reyting ${ICONS.arrowRight}</button>
+        </div>
+        <div class="grouped-list">
+          ${state.history.slice(0, 2).map(h => `
+            <button class="list-row" onclick="navigate('game_details', { gameId: '${h.gameId}' })">
+              <div class="game-thumb" style="width:36px;height:36px;border-radius:10px;">${getGameArt(h.gameId)}</div>
+              <div class="row-main">
+                <div class="row-title" style="font-size:13.5px;">${h.game} <span style="color:var(--text-dim);font-weight:400;">· ${h.when}</span></div>
+              </div>
+              <div class="tabular" style="font-size:14px;font-weight:600;color:${h.delta >= 0 ? 'var(--success)' : 'var(--danger)'};">${h.delta > 0 ? '+' : ''}${h.delta}</div>
+            </button>
+          `).join('')}
+        </div>` : '';
+
+      return `
+        <div class="screen-enter">
+          <div class="page-head">
+            <h1 class="page-title">Bosh sahifa</h1>
+            <button class="avatar-btn" onclick="goTab('profile')" aria-label="Profil">
+              AB
+              <span class="online-dot"></span>
+            </button>
+          </div>
+
+          <button class="btn-primary" onclick="openModeSheet()">
+            ${ICONS.playSolid}
+            <span>O‘yinni boshlash</span>
+            <span class="btn-trail">${ICONS.chevron}</span>
+          </button>
+          <div class="cta-caption">Do‘stlar · Tasodifiy · Raqobat</div>
+
+          <div class="mode-grid">
+            <button class="mode-tile" onclick="selectMode('friends')">
+              ${ICONS.friends}
+              <div>
+                <div class="mode-tile-title">Do‘stlar bilan</div>
+                <div class="mode-tile-sub">Xona ochish</div>
+              </div>
+            </button>
+            <button class="mode-tile" onclick="selectMode('random')">
+              ${ICONS.shuffle}
+              <div>
+                <div class="mode-tile-title">Tasodifiy o‘yin</div>
+                <div class="mode-tile-sub">Tezkor qidiruv</div>
+              </div>
+            </button>
+          </div>
+
+          ${activeBlock}
+
+          <div class="section-head">
+            <h3 class="section-title">${state.isNewUser ? 'Boshlash uchun o‘yinlar' : 'Tavsiya etilgan o‘yinlar'}</h3>
+            <button class="section-link" onclick="goTab('games')">Barchasi ${ICONS.arrowRight}</button>
+          </div>
+          ${recBlock}
+
+          ${recentBlock}
+        </div>`;
+    }
+
+    function renderCatalog() {
+      const cats = ['Barchasi', 'Jamoaviy', 'So‘z o‘yinlari', 'Mantiqiy', 'Strategik'];
+      const modeFilter = state.catalogContext === 'browse' ? null : state.catalogContext;
+
+      const recResult = RecommendationEngine.rank(GAMES, {
+        isNewUser: state.isNewUser,
+        historyGameIds: state.history.map(h => h.gameId),
+        preferredCategories: ['Mantiqiy', 'So‘z o‘yinlari'],
+        mode: modeFilter,
+        groupSize: state.filters.groupSize,
+        maxDuration: state.filters.maxDuration,
+        deviceMode: state.filters.deviceMode,
+        sysState: state.sysState
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = recResult.items.filter(g => {
+        if (state.category !== 'Barchasi' && g.category !== state.category) return false;
+        if (q && !g.name.toLowerCase().includes(q) && !g.shortDesc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const activeFilterCount = Object.values(state.filters).filter(Boolean).length;
+
+      return `
+        <div class="screen-enter">
+          <div class="page-head">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${modeFilter ? `<button class="icon-circle-btn" onclick="goBack()" aria-label="Orqaga">${ICONS.back}</button>` : ''}
+              <h1 class="page-title">${modeFilter ? 'O‘yin tanlang' : 'O‘yinlar'}</h1>
+            </div>
+            <button class="icon-circle-btn" onclick="state.sheet='filters';renderSheet();" aria-label="Filtrlar" style="position:relative;">
+              ${ICONS.filter}
+              ${activeFilterCount ? `<span class="dot dot-green" style="position:absolute;top:6px;right:6px;"></span>` : ''}
+            </button>
+          </div>
+
+          ${modeFilter ? `<div class="context-pill"><span class="dot dot-green"></span> Rejim: <strong>${modeLabel(modeFilter)}</strong></div>` : ''}
+
+          <div class="search-box">
+            ${ICONS.search}
+            <input type="text" id="catalogSearch" placeholder="O‘yinlarni qidirish" value="${state.search.replace(/"/g, '&quot;')}" />
+            ${state.search ? `<button onclick="state.search='';render();" style="color:var(--text-dim);">${ICONS.close}</button>` : ''}
+          </div>
+
+          <div class="chips-scroll">
+            ${cats.map(c => `<button class="chip ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';render();">${c}</button>`).join('')}
+          </div>
+
+          ${!q && state.category === 'Barchasi' && recResult.items.length > 0 ? `
+            <div class="section-head" style="margin-top:14px;">
+              <h3 class="section-title">Siz uchun</h3>
+            </div>
+            <div class="games-2col">
+              ${recResult.items.slice(0, 2).map(g => `
+                <button class="game-card-mini" onclick="openGameDetails('${g.id}')">
+                  <div class="art-bg">${getGameArt(g.id)}</div>
+                  <div class="art-scrim"></div>
+                  <div class="g-content">
+                    <div class="g-title">${g.name}</div>
+                    <div class="g-meta">${g.playersLabel} · ${g.durationMin} daq</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>` : ''}
+
+          <div class="section-head">
+            <h3 class="section-title">Barcha o‘yinlar</h3>
+            <span class="tabular" style="font-size:12px;color:var(--text-dim);">${filtered.length} ta</span>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="card" style="text-align:center;padding:28px 16px;">
+              <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Mos o‘yin topilmadi</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Qidiruv yoki filtrlarni tozalab ko‘ring.</div>
+              <button class="pill-sm" onclick="state.search='';state.category='Barchasi';state.filters={groupSize:null,maxDuration:null,deviceMode:null};render();">Filtrlarni tozalash</button>
+            </div>` : `
+            <div class="grouped-list">
+              ${filtered.map(g => `
+                <button class="list-row" onclick="openGameDetails('${g.id}')">
+                  <div class="game-thumb">${getGameArt(g.id)}</div>
+                  <div class="row-main">
+                    <div class="row-title">${g.name}</div>
+                    <div class="row-sub">${g.playersLabel} · ${g.durationLabel}</div>
+                  </div>
+                  <span style="color:var(--text-dim);display:flex;">${ICONS.chevron}</span>
+                </button>
+              `).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function renderGameDetails() {
+      const g = getGame(state.selectedGameId);
+      const modePill = state.selectedMode ? `<div class="context-pill"><span class="dot dot-green"></span> Tanlangan rejim: <strong>${modeLabel(state.selectedMode)}</strong></div>` : '';
+
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()" aria-label="Orqaga">${ICONS.back}</button>
+            <div class="sub-nav-title">O‘yin haqida</div>
+            <div style="width:38px;"></div>
+          </div>
+
+          ${modePill}
+
+          <div class="hero-art">${getGameArt(g.id)}</div>
+
+          <h1 class="page-title" style="font-size:25px;margin-bottom:6px;">${g.name}</h1>
+          <p style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.45;">${g.shortDesc}</p>
+
+          <div class="meta-chips">
+            <span class="meta-chip">${ICONS.users} ${g.playersLabel}</span>
+            <span class="meta-chip">${ICONS.clock} ${g.durationLabel}</span>
+            <span class="meta-chip">${ICONS.brain} ${g.categoryLabel}</span>
+          </div>
+
+          <div class="section-head" style="margin-top:6px;">
+            <h3 class="section-title">Qanday o‘ynaladi?</h3>
+          </div>
+          <div class="grouped-list">
+            ${g.rules.map((r, i) => `
+              <div class="list-row">
+                <span class="step-num tabular">${i + 1}</span>
+                <div class="row-main" style="font-size:14px;font-weight:500;">${r}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="notice-strip" style="margin-top:14px;">${g.provisionalNote}</div>
+        </div>`;
+    }
+
+    function renderRoomSettings() {
+      const g = getGame(state.selectedGameId);
+      const r = state.room;
+      r.gameId = g.id;
+      const limits = [];
+      for (let i = g.minPlayers; i <= Math.min(g.maxPlayers, 10); i += (g.maxPlayers - g.minPlayers > 4 ? 2 : 1)) limits.push(i);
+      if (!limits.includes(r.playerLimit)) r.playerLimit = limits[0];
+
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Xona sozlamalari</div>
+            <div style="width:38px;"></div>
+          </div>
+
+          <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <div class="game-thumb">${getGameArt(g.id)}</div>
+            <div class="row-main">
+              <div class="row-title">${g.name}</div>
+              <div class="row-sub">${modeLabel(state.selectedMode || 'friends')}</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <label class="field-label">O‘yinchilar limiti</label>
+            <div class="chips-scroll" style="margin:0;padding:0;">
+              ${limits.map(n => `<button class="chip tabular ${r.playerLimit === n ? 'active' : ''}" onclick="state.room.playerLimit=${n};render();">${n} o‘yinchi</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <label class="field-label">Raundlar soni</label>
+            <div class="chips-scroll" style="margin:0;padding:0;">
+              ${[1, 2, 3].map(n => `<button class="chip tabular ${r.rounds === n ? 'active' : ''}" onclick="state.room.rounds=${n};render();">${n} raund</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grouped-list">
+            <div class="list-row">
+              <div class="row-main">
+                <div class="row-title" style="font-size:14px;">Xona ko‘rinishi</div>
+                <div class="row-meta">${r.visibility === 'invite' ? 'Faqat havola orqali' : 'Guruh a’zolari uchun'}</div>
+              </div>
+              <button class="pill-sm" onclick="state.room.visibility=state.room.visibility==='invite'?'group':'invite';render();">Almashtirish</button>
+            </div>
+            <div class="list-row">
+              <div class="row-main">
+                <div class="row-title" style="font-size:14px;">Bitta qurilmada o‘ynash</div>
+                <div class="row-meta">Keyingi versiyalar uchun tayyorgarlik</div>
+              </div>
+              <button class="toggle ${r.sharedDevice ? 'on' : ''}" onclick="state.room.sharedDevice=!state.room.sharedDevice;render();" aria-label="Shared device"></button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderLobby() {
+      const r = state.room;
+      const g = getGame(r.gameId);
+      const isHost = r.lobbyState !== 'host_unavailable';
+      const inviteLink = `https://t.me/bizbir_bot/app?startapp=${r.code}`;
+
+      const stateBanner = {
+        waiting: `<span class="badge badge-ok"><span class="dot dot-green"></span> O‘yinchilar kutilmoqda</span>`,
+        full: `<span class="badge badge-warn">Xona to‘lgan (${r.playerLimit}/${r.playerLimit})</span>`,
+        disconnected: `<span class="badge badge-err">1 o‘yinchi uzildi</span>`,
+        host_unavailable: `<span class="badge badge-err">Xona egasi mavjud emas</span>`,
+        expired: `<span class="badge badge-err">Taklif muddati o‘tgan</span>`
+      }[r.lobbyState];
+
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Xona · ${r.code}</div>
+            <button class="icon-circle-btn" onclick="copyText('${inviteLink}')" aria-label="Havola">${ICONS.copy}</button>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div style="font-size:17px;font-weight:700;">${g.name}</div>
+              ${stateBanner}
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);" class="tabular">${r.participants.length}/${r.playerLimit} ishtirokchi · ${r.rounds} raund</div>
+          </div>
+
+          <div class="card card-tight" style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <div class="row-main">
+              <div style="font-size:11.5px;color:var(--text-dim);">Taklif havolasi (simulyatsiya)</div>
+              <div style="font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${inviteLink}</div>
+            </div>
+            <button class="pill-sm" onclick="copyText('${inviteLink}')">Nusxa</button>
+          </div>
+
+          <div class="section-head" style="margin-top:6px;">
+            <h3 class="section-title">Ishtirokchilar</h3>
+            <button class="section-link" onclick="inviteDemoFriend()">${ICONS.plus} Qo‘shish</button>
+          </div>
+
+          <div class="grouped-list" style="margin-bottom:14px;">
+            ${r.participants.map(p => `
+              <div class="list-row">
+                <div class="avatar-mini" style="margin:0;width:34px;height:34px;font-size:12px;">${p.name[0]}</div>
+                <div class="row-main">
+                  <div class="row-title" style="font-size:14px;">${p.name} ${p.isHost ? '<span style="color:var(--text-dim);font-weight:500;font-size:11.5px;">· Xona egasi</span>' : ''}</div>
+                  <div class="status-inline"><span class="dot ${p.connected ? (p.ready ? 'dot-green' : 'dot-warn') : 'dot-red'}"></span> ${!p.connected ? 'Uzilgan' : (p.ready ? 'Tayyor' : 'Kutilmoqda')}</div>
+                </div>
+                ${p.name === 'Abdulaziz' ? `<button class="pill-sm" onclick="toggleMyReady()">${p.ready ? 'Tayyor' : 'Tayyorman'}</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="chips-scroll" style="margin:0 0 8px;padding:0;">
+            ${['waiting','full','disconnected','host_unavailable','expired'].map(st =>
+              `<button class="chip ${r.lobbyState === st ? 'active' : ''}" onclick="state.room.lobbyState='${st}';render();">${st.replace('_',' ')}</button>`
+            ).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--text-dim);">Lokal demo: yuqoridagi tugmalar orqali xona holatlarini sinash mumkin.</div>
+        </div>`;
+    }
+
+    function renderMatchmaking() {
+      const m = state.matchmaking;
+      const g = getGame(m.gameId);
+
+      if (m.status === 'prefs') {
+        return `
+          <div class="screen-enter">
+            <div class="sub-nav">
+              <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+              <div class="sub-nav-title">Tasodifiy o‘yin</div>
+              <div style="width:38px;"></div>
+            </div>
+            <div class="notice-strip">Eslatma: Matchmaking lokal simulyatsiya qilinadi (real server ulanmagan).</div>
+            <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+              <div class="game-thumb">${getGameArt(g.id)}</div>
+              <div class="row-main">
+                <div class="row-title">${g.name}</div>
+                <div class="row-sub">${g.playersLabel} · ${g.durationLabel}</div>
+              </div>
+            </div>
+            <div class="grouped-list">
+              <div class="list-row"><div class="row-main"><div class="row-title">Til</div><div class="row-sub">O‘zbekcha</div></div></div>
+              <div class="list-row"><div class="row-main"><div class="row-title">Rejim</div><div class="row-sub">${state.selectedMode === 'competitive' ? 'Raqobat (Reytingli)' : 'Erkin o‘yin'}</div></div></div>
+            </div>
+          </div>`;
+      }
+
+      if (m.status === 'searching') {
+        return `
+          <div class="screen-enter" style="text-align:center;padding-top:32px;">
+            <div class="pulse-wrap">
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring"></div>
+              <div class="mode-badge" style="width:62px;height:62px;">${ICONS.shuffle}</div>
+            </div>
+            <h2 style="margin:0 0 6px;font-size:20px;font-weight:700;">O‘yinchilar qidirilmoqda…</h2>
+            <p style="margin:0 0 18px;font-size:13.5px;color:var(--text-muted);">${g.name} · <span class="tabular" id="mmTimer">${m.timer}s</span></p>
+            <div class="chips-scroll" style="justify-content:center;margin:0 0 12px;padding:0;">
+              <button class="chip" onclick="clearTimers();state.matchmaking.status='timeout';render();">Timeout sinash</button>
+            </div>
+          </div>`;
+      }
+
+      if (m.status === 'timeout') {
+        return `
+          <div class="screen-enter" style="text-align:center;padding-top:70px;">
+            <div class="mode-badge" style="width:62px;height:62px;margin:0 auto 14px;">${ICONS.clock}</div>
+            <h2 style="margin:0 0 6px;font-size:20px;font-weight:700;">Raqib topilmadi</h2>
+            <p style="margin:0 0 20px;font-size:13.5px;color:var(--text-muted);">Hozircha mos o‘yinchilar yo‘q. Qayta urinib ko‘ring.</p>
+          </div>`;
+      }
+
+      // Match found
+      return `
+        <div class="screen-enter" style="text-align:center;padding-top:36px;">
+          <div class="badge badge-ok" style="margin-bottom:14px;"><span class="dot dot-green"></span> Raqib topildi</div>
+          <h2 style="margin:0 0 18px;font-size:22px;font-weight:700;">${g.name} boshlanmoqda</h2>
+          <div class="card" style="display:flex;align-items:center;justify-content:space-around;padding:20px;margin-bottom:16px;">
+            <div>
+              <div class="avatar-btn" style="width:48px;height:48px;margin:0 auto 8px;">AB</div>
+              <div style="font-size:13px;font-weight:600;">Abdulaziz</div>
+            </div>
+            <div style="color:var(--text-dim);font-size:13px;font-weight:600;">VS</div>
+            <div>
+              <div class="avatar-btn" style="width:48px;height:48px;margin:0 auto 8px;">DS</div>
+              <div style="font-size:13px;font-weight:600;">${m.opponent}</div>
+            </div>
+          </div>
+          <button class="section-link" style="margin:0 auto;" onclick="state.sheet='report';renderSheet();">${ICONS.flag} Shikoyat / bloklash</button>
+        </div>`;
+    }
+
+    function launchGame(gameId) {
+      if (gameId === 'imposter') {
+        state.imposter = { phase: 'role', isHidden: state.imposter.isHidden, roleRevealed: false, ans1: '', ans2: '', vote: null, tieCandidates: ['Abdulaziz', 'Jasur'], timerSec: 45, revealedSuspect: 'Abdulaziz' };
+        navigate('play_imposter', { gameId });
+      } else if (gameId === 'alias') {
+        state.alias = { wordIdx: 0, scoreA: 0, scoreB: 0, skipped: 0, timeLeft: 45, activeTeam: 'A' };
+        navigate('play_alias', { gameId });
+      } else if (gameId === 'would_you_rather') {
+        state.wyr = { idx: 0, picked: null };
+        navigate('play_wyr', { gameId });
+      } else if (gameId === 'most_likely') {
+        state.mostLikely = { idx: 0, picked: null };
+        navigate('play_most_likely', { gameId });
+      } else if (gameId === 'chess') {
+        initChess();
+        navigate('play_chess', { gameId });
+      }
+    }
+
+    function renderImposter() {
+      const imp = state.imposter;
+      const steps = ['role', 'signal1', 'waiting1', 'signal2', 'discussion', 'voting', 'tiebreak'];
+      const pct = Math.round(((steps.indexOf(imp.phase) + 1) / steps.length) * 100);
+
+      let body = '';
+      if (imp.phase === 'role') {
+        body = `
+          <div style="text-align:center;padding:18px 0;">
+            <span class="badge badge-neutral" style="margin-bottom:14px;">1-bosqich · Rol</span>
+            <h2 style="font-size:21px;margin:0 0 8px;">${imp.roleRevealed ? (imp.isHidden ? 'Siz — Yashirin o‘yinchi' : IMPOSTER_PACK.secretWord) : 'Kartani bosing'}</h2>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 22px;line-height:1.45;">
+              ${imp.roleRevealed
+                ? (imp.isHidden ? 'Maxfiy so‘zni bilmaysiz. Javoblarga qarab sezdirmasdan qo‘shiling.' : 'Boshqalar uchun maxfiy so‘z. Aniq aytib qo‘ymasdan signal bering.')
+                : 'Ekran faqat sizga ko‘rinishi kerak. Maxfiy rolni ochish uchun bosing.'}
+            </p>
+            <button class="card" style="width:100%;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-color:${imp.roleRevealed ? 'var(--border-strong)' : 'var(--border)'};" onclick="state.imposter.roleRevealed=!state.imposter.roleRevealed;render();">
+              ${imp.roleRevealed
+                ? `<div style="font-size:28px;font-weight:700;">${imp.isHidden ? 'IMPOSTER' : IMPOSTER_PACK.secretWord}</div><div style="font-size:12px;color:var(--text-dim);">Yashirish uchun yana bosing</div>`
+                : `<div class="mode-badge">${ICONS.brain}</div><div style="font-size:14px;font-weight:600;">Rolni ko‘rish</div>`}
+            </button>
+            <div style="margin-top:14px;">
+              <button class="chip" onclick="state.imposter.isHidden=!state.imposter.isHidden;render();">Rolni almashtirish (Demo: ${imp.isHidden ? 'Imposter' : 'Oddiy'})</button>
+            </div>
+          </div>`;
+      } else if (imp.phase === 'signal1' || imp.phase === 'signal2') {
+        const isFirst = imp.phase === 'signal1';
+        const prompt = isFirst ? IMPOSTER_PACK.prompt1 : IMPOSTER_PACK.prompt2;
+        const val = isFirst ? imp.ans1 : imp.ans2;
+        body = `
+          <div>
+            <span class="badge badge-neutral" style="margin-bottom:10px;">${isFirst ? '1-signal raundi' : '2-signal raundi'}</span>
+            <h2 style="font-size:20px;margin:0 0 8px;line-height:1.3;">${prompt}</h2>
+            <p style="font-size:12.5px;color:var(--text-dim);margin:0 0 16px;">Javoblar yopiq yig‘iladi va muhokamada ochiladi.</p>
+            <textarea class="text-area" id="impAnswer" placeholder="Qisqa javob yozing…">${val}</textarea>
+          </div>`;
+      } else if (imp.phase === 'waiting1') {
+        body = `
+          <div style="text-align:center;padding:34px 0;">
+            <div class="mode-badge" style="width:58px;height:58px;margin:0 auto 14px;">${ICONS.clock}</div>
+            <h2 style="font-size:20px;margin:0 0 6px;">Javoblar kutilmoqda</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin:0 0 18px;">3/4 o‘yinchi javob yubordi (simulyatsiya).</p>
+            <div class="grouped-list" style="text-align:left;">
+              ${['Abdulaziz','Madina','Sardor','Jasur'].map((n, i) => `
+                <div class="list-row"><div class="row-main">${n}</div><span class="badge ${i < 3 ? 'badge-ok' : 'badge-warn'}">${i < 3 ? 'Yubordi' : 'Yozmoqda'}</span></div>
+              `).join('')}
+            </div>
+          </div>`;
+      } else if (imp.phase === 'discussion') {
+        body = `
+          <div>
+            <span class="badge badge-neutral" style="margin-bottom:10px;">Muhokama</span>
+            <h2 style="font-size:19px;margin:0 0 12px;">Barcha javoblar ochildi</h2>
+            <div class="grouped-list" style="margin-bottom:12px;">
+              ${['Madina','Sardor','Jasur'].map(n => `
+                <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+                  <div style="font-size:12px;color:var(--text-dim);font-weight:600;">${n}</div>
+                  <div style="font-size:13.5px;color:var(--text);">1) ${IMPOSTER_PACK.demoAnswers1[n]}</div>
+                  <div style="font-size:13.5px;color:var(--text-muted);">2) ${IMPOSTER_PACK.demoAnswers2[n]}</div>
+                </div>
+              `).join('')}
+              <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+                <div style="font-size:12px;color:var(--text-dim);font-weight:600;">Abdulaziz (Siz)</div>
+                <div style="font-size:13.5px;color:var(--text);">1) ${imp.ans1 || 'Issiq joy va suhbat'}</div>
+                <div style="font-size:13.5px;color:var(--text-muted);">2) ${imp.ans2 || 'Do‘stlar bilan o‘tiraman'}</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (imp.phase === 'voting' || imp.phase === 'tiebreak') {
+        const list = imp.phase === 'tiebreak' ? imp.tieCandidates : ['Abdulaziz', 'Madina', 'Sardor', 'Jasur'];
+        body = `
+          <div>
+            <span class="badge ${imp.phase === 'tiebreak' ? 'badge-warn' : 'badge-neutral'}" style="margin-bottom:10px;">${imp.phase === 'tiebreak' ? 'Qayta ovoz berish (Tie-break)' : 'Yashirin ovoz berish'}</span>
+            <h2 style="font-size:20px;margin:0 0 12px;">Kim yashirin o‘yinchi?</h2>
+            <div class="grouped-list">
+              ${list.map(n => `
+                <button class="list-row" onclick="state.imposter.vote='${n}';render();">
+                  <div class="avatar-mini" style="margin:0;width:34px;height:34px;">${n[0]}</div>
+                  <div class="row-main"><div class="row-title">${n}</div></div>
+                  <div style="width:20px;height:20px;border-radius:999px;border:2px solid ${imp.vote === n ? 'var(--accent)' : 'var(--text-dim)'};background:${imp.vote === n ? 'var(--accent)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:var(--accent-ink);">
+                    ${imp.vote === n ? '•' : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+            ${imp.phase === 'voting' ? `<button class="chip" style="margin-top:12px;" onclick="state.imposter.vote=null;state.imposter.phase='tiebreak';render();">Tie-break holatini sinash</button>` : ''}
+          </div>`;
+      }
+
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Imposter · Demo</div>
+            <span class="badge badge-neutral">Lokal</span>
+          </div>
+          <div class="progress-track" style="margin-bottom:18px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          ${body}
+        </div>`;
+    }
+
+    function renderAlias() {
+      const a = state.alias;
+      const word = ALIAS_WORDS[a.wordIdx % ALIAS_WORDS.length];
+      return `
+        <div class="screen-enter" style="text-align:center;">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Alias · ${a.activeTeam}-jamoa</div>
+            <span class="badge badge-neutral tabular" id="aliasClock">${a.timeLeft}s</span>
+          </div>
+          <div class="notice-strip" style="text-align:left;">Ishchi prototip qoidalari (yakuniy tasdiqlanmagan).</div>
+          <div class="card" style="display:flex;justify-content:space-around;margin-bottom:18px;">
+            <div><div style="font-size:11px;color:var(--text-dim);">A JAMOA</div><div class="tabular" style="font-size:24px;font-weight:700;">${a.scoreA}</div></div>
+            <div><div style="font-size:11px;color:var(--text-dim);">B JAMOA</div><div class="tabular" style="font-size:24px;font-weight:700;">${a.scoreB}</div></div>
+          </div>
+          <div class="card" style="height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:18px;">
+            <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:10px;">SO‘ZNI TUSHUNTIRING</div>
+            <div style="font-size:32px;font-weight:700;letter-spacing:-0.02em;">${word}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn-secondary" onclick="state.alias.skipped++;state.alias.wordIdx++;render();">O‘tkazish</button>
+            <button class="btn-primary" style="height:48px;" onclick="state.alias.scoreA++;state.alias.wordIdx++;render();">Topildi +1</button>
+          </div>
+        </div>`;
+    }
+
+    function renderWYR() {
+      const w = state.wyr;
+      const item = WYR_PROMPTS[w.idx % WYR_PROMPTS.length];
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Qaysi birini tanlaysan?</div>
+            <span class="badge badge-neutral tabular">${w.idx + 1}/${WYR_PROMPTS.length}</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin:10px 0 18px;">${item.q}</p>
+          ${['a','b'].map(k => {
+            const pct = k === 'a' ? item.pa : 100 - item.pa;
+            const picked = w.picked === k;
+            return `
+              <button class="card" style="width:100%;text-align:left;margin-bottom:12px;padding:18px;border-color:${picked ? 'var(--accent)' : 'var(--border)'};" onclick="state.wyr.picked='${k}';render();">
+                <div style="font-size:15.5px;font-weight:600;line-height:1.35;">${item[k]}</div>
+                ${w.picked ? `
+                  <div style="margin-top:12px;">
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                    <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:6px;">${pct}% davra tanladi (demo)</div>
+                  </div>` : ''}
+              </button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderMostLikely() {
+      const ml = state.mostLikely;
+      const prompt = MOST_LIKELY_PROMPTS[ml.idx % MOST_LIKELY_PROMPTS.length];
+      const members = ['Abdulaziz', 'Madina', 'Sardor', 'Jasur'];
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Kim ko‘proq?</div>
+            <span class="badge badge-neutral tabular">${ml.idx + 1}/${MOST_LIKELY_PROMPTS.length}</span>
+          </div>
+          <div class="card" style="padding:20px;margin:10px 0 16px;">
+            <div style="font-size:18px;font-weight:700;line-height:1.35;">${prompt}</div>
+          </div>
+          <div class="grouped-list">
+            ${members.map(m => `
+              <button class="list-row" onclick="state.mostLikely.picked='${m}';render();">
+                <div class="avatar-mini" style="margin:0;width:34px;height:34px;">${m[0]}</div>
+                <div class="row-main"><div class="row-title">${m}</div></div>
+                ${ml.picked ? `<span class="tabular" style="font-size:12.5px;color:${m === ml.picked ? 'var(--success)' : 'var(--text-dim)'};">${m === 'Sardor' ? '50%' : (m === ml.picked ? '25%' : '—')}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderChess() {
+      const ch = state.chess;
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Shaxmat · Demo</div>
+            <span class="badge badge-neutral">Lokal</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div class="status-inline"><div class="avatar-mini" style="margin:0;width:26px;height:26px;">T</div> <strong>Temur R.</strong></div>
+            <div class="badge ${ch.turn === 'b' ? 'badge-ok' : 'badge-neutral'} tabular" id="clockB">${fmtClock(ch.blackTime)}</div>
+          </div>
+
+          <div class="chess-board">
+            ${ch.board.map((row, r) => row.map((p, c) => {
+              const isLight = (r + c) % 2 === 0;
+              const isSel = ch.selected && ch.selected[0] === r && ch.selected[1] === c;
+              const isLegal = ch.legalMoves.some(([mr, mc]) => mr === r && mc === c);
+              const isLast = ch.lastMove && ((ch.lastMove[0][0] === r && ch.lastMove[0][1] === c) || (ch.lastMove[1][0] === r && ch.lastMove[1][1] === c));
+              return `<div class="sq ${isLight ? 'light' : 'dark'} ${isSel ? 'sel' : ''} ${isLegal ? 'legal' : ''} ${isLast ? 'last' : ''} ${p ? 'has-piece' : ''}" onclick="handleChessTap(${r},${c})">
+                ${p ? `<span class="${isWhite(p) ? 'piece-w' : 'piece-b'}">${PIECE_GLYPH[p]}</span>` : ''}
+              </div>`;
+            }).join('')).join('')}
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px;">
+            <div class="status-inline"><div class="avatar-mini" style="margin:0;width:26px;height:26px;">A</div> <strong>Abdulaziz</strong></div>
+            <div class="badge ${ch.turn === 'w' ? 'badge-ok' : 'badge-neutral'} tabular" id="clockW">${fmtClock(ch.whiteTime)}</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <button class="btn-secondary" style="height:40px;font-size:13px;" onclick="state.sheet='chess_draw';renderSheet();">Durang taklif qilish</button>
+            <button class="btn-danger" style="height:40px;font-size:13px;" onclick="finishGame({gameId:'chess',title:'Shaxmat',winner:'Temur R. (Qoralar)',isRated:state.selectedMode==='competitive',delta:state.selectedMode==='competitive'?-14:0,summary:'Abdulaziz taslim bo‘ldi'})">Taslim bo‘lish</button>
+          </div>
+
+          <div class="card card-tight">
+            <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">Yurishlar tarixi (${ch.history.length})</div>
+            <div style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">${ch.history.length ? ch.history.slice(-6).join('  ·  ') : 'Hali yurish qilinmadi'}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderResults() {
+      const res = state.lastResult || { gameId: 'imposter', title: 'Imposter', winner: 'Jamoa g‘olib', isRated: true, delta: 25, summary: 'Yashirin o‘yinchi aniqlandi.' };
+      return `
+        <div class="screen-enter" style="padding-top:26px;text-align:center;">
+          <div class="mode-badge" style="width:66px;height:66px;margin:0 auto 14px;">${ICONS.trophy}</div>
+          <div class="badge badge-ok" style="margin-bottom:10px;">O‘yin yakunlandi</div>
+          <h1 class="page-title" style="margin-bottom:6px;">${res.winner}</h1>
+          <p style="margin:0 0 20px;font-size:13.5px;color:var(--text-muted);">${res.title} · ${res.summary}</p>
+
+          <div class="grouped-list" style="text-align:left;margin-bottom:16px;">
+            <div class="list-row"><div class="row-main">O‘yin</div><strong>${res.title}</strong></div>
+            ${res.isRated ? `<div class="list-row"><div class="row-main">Reyting o‘zgarishi</div><strong class="tabular" style="color:${res.delta >= 0 ? 'var(--success)' : 'var(--danger)'};">${res.delta >= 0 ? '+' : ''}${res.delta}</strong></div>` : `<div class="list-row"><div class="row-main">Turi</div><span style="color:var(--text-muted);">Erkin (reytingga ta’sir qilmaydi)</span></div>`}
+          </div>
+
+          <div class="notice-strip" style="text-align:left;">Maxfiy javoblar ulashish kartasiga kiritilmaydi.</div>
+        </div>`;
+    }
+
+    function renderLeaderboard() {
+      const isOverall = state.lbTab === 'overall';
+      const isFriends = state.lbTab === 'friends';
+      const isByGame = state.lbTab === 'by_game';
+
+      let rows = [];
+      let metricLabel = 'Faollik ballari';
+      if (isOverall) { rows = FIXTURE_LEADERBOARD.activity; metricLabel = 'Faollik ballari (casual)'; }
+      if (isFriends) { rows = FIXTURE_LEADERBOARD.activity.filter(x => x.isFriend); metricLabel = 'Faollik ballari'; }
+      if (isByGame) {
+        if (state.lbGameFilter === 'chess') { rows = FIXTURE_LEADERBOARD.chessElo; metricLabel = 'Shaxmat Elo (demo)'; }
+        else { rows = FIXTURE_LEADERBOARD.imposterSkill; metricLabel = 'Imposter mahorat reytingi (demo)'; }
+      }
+
+      return `
+        <div class="screen-enter">
+          <div class="page-head">
+            <h1 class="page-title">Reyting</h1>
+            <button class="chip" onclick="state.lbEmpty=!state.lbEmpty;render();">${state.lbEmpty ? 'Ma’lumot' : 'Bo‘sh holat'}</button>
+          </div>
+
+          <div class="segmented" style="grid-template-columns:1fr 1fr 1fr;">
+            <button class="seg-btn ${isOverall ? 'active' : ''}" onclick="state.lbTab='overall';render();">Umumiy</button>
+            <button class="seg-btn ${isFriends ? 'active' : ''}" onclick="state.lbTab='friends';render();">Do‘stlar</button>
+            <button class="seg-btn ${isByGame ? 'active' : ''}" onclick="state.lbTab='by_game';render();">O‘yin bo‘yicha</button>
+          </div>
+
+          ${isByGame ? `
+            <div class="chips-scroll" style="margin:0 0 12px;padding:0;">
+              <button class="chip ${state.lbGameFilter === 'chess' ? 'active' : ''}" onclick="state.lbGameFilter='chess';render();">Shaxmat (Elo)</button>
+              <button class="chip ${state.lbGameFilter === 'imposter' ? 'active' : ''}" onclick="state.lbGameFilter='imposter';render();">Imposter</button>
+            </div>` : ''}
+
+          <div class="notice-strip">${metricLabel}. Shaxmat Elo reytingi va erkin o‘yin ballari aralashtirilmaydi (demo ma’lumot).</div>
+
+          ${state.lbEmpty ? `
+            <div class="card" style="text-align:center;padding:34px 16px;">
+              <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Reyting hali bo‘sh</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">Birinchi o‘yinni o‘ynab jadvalga qo‘shiling.</div>
+            </div>` : `
+            <div class="grouped-list">
+              ${rows.map((p, i) => `
+                <div class="list-row" style="${p.isMe ? 'background:rgba(255,255,255,0.04);' : ''}">
+                  <span class="step-num tabular" style="${i === 0 ? 'background:var(--accent);color:var(--accent-ink);' : ''}">${i + 1}</span>
+                  <div class="row-main">
+                    <div class="row-title">${p.name} ${p.isMe ? '<span style="color:var(--text-dim);font-weight:400;">(Siz)</span>' : ''}</div>
+                    <div class="row-meta tabular">${p.games} ta o‘yin</div>
+                  </div>
+                  <div class="tabular" style="font-size:14.5px;font-weight:700;">${p.elo ?? p.points}</div>
+                </div>
+              `).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function renderProfile() {
+      return `
+        <div class="screen-enter">
+          <div class="page-head">
+            <h1 class="page-title">Profil</h1>
+            <button class="icon-circle-btn" onclick="navigate('settings')" aria-label="Sozlamalar">${ICONS.settings}</button>
+          </div>
+
+          <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <div class="avatar-btn" style="width:54px;height:54px;font-size:18px;">AB</div>
+            <div class="row-main">
+              <div style="font-size:18px;font-weight:700;">Abdulaziz</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">Demo profil · Telegram Mini App</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+            <div class="card card-tight" style="text-align:center;">
+              <div class="tabular" style="font-size:20px;font-weight:700;">29</div>
+              <div style="font-size:11px;color:var(--text-dim);">O‘yinlar</div>
+            </div>
+            <div class="card card-tight" style="text-align:center;">
+              <div class="tabular" style="font-size:20px;font-weight:700;">1,285</div>
+              <div style="font-size:11px;color:var(--text-dim);">Faollik</div>
+            </div>
+            <div class="card card-tight" style="text-align:center;">
+              <div class="tabular" style="font-size:20px;font-weight:700;">1,524</div>
+              <div style="font-size:11px;color:var(--text-dim);">Shaxmat Elo</div>
+            </div>
+          </div>
+
+          <div class="grouped-list" style="margin-bottom:14px;">
+            <button class="list-row" onclick="navigate('groups')">
+              <div class="mode-badge" style="width:36px;height:36px;">${ICONS.friends}</div>
+              <div class="row-main"><div class="row-title">Guruhlar</div><div class="row-sub">${FIXTURE_GROUPS.length} ta doimiy guruh</div></div>
+              ${ICONS.chevron}
+            </button>
+            <button class="list-row" onclick="navigate('suggestions')">
+              <div class="mode-badge" style="width:36px;height:36px;">${ICONS.bulb}</div>
+              <div class="row-main"><div class="row-title">O‘yin takliflari</div><div class="row-sub">Yangi o‘yin g‘oyalarini yuborish</div></div>
+              ${ICONS.chevron}
+            </button>
+            <button class="list-row" onclick="navigate('settings')">
+              <div class="mode-badge" style="width:36px;height:36px;">${ICONS.settings}</div>
+              <div class="row-main"><div class="row-title">Sozlamalar</div><div class="row-sub">Ovoz, til va bildirishnomalar</div></div>
+              ${ICONS.chevron}
+            </button>
+          </div>
+
+          <div class="section-head" style="margin-top:8px;"><h3 class="section-title">Yutuqlar</h3></div>
+          <div class="meta-chips" style="margin-top:0;">
+            <span class="meta-chip">Birinchi g‘alaba</span>
+            <span class="meta-chip">Davra asoschisi</span>
+            <span class="meta-chip">10+ o‘yin</span>
+          </div>
+        </div>`;
+    }
+
+    function renderGroups() {
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Guruhlar</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="notice-strip">Guruh — doimiy o‘yinchilar jamoasi. Xona esa faqat bitta o‘yin sessiyasi.</div>
+          <div class="grouped-list">
+            ${FIXTURE_GROUPS.map(gr => `
+              <button class="list-row" onclick="state.selectedGroupId='${gr.id}';navigate('group_detail');">
+                <div class="mode-badge" style="width:40px;height:40px;">${ICONS.friends}</div>
+                <div class="row-main">
+                  <div class="row-title">${gr.name}</div>
+                  <div class="row-sub">${gr.members.length} a’zo · ${gr.lastGame}</div>
+                </div>
+                ${ICONS.chevron}
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderGroupDetail() {
+      const gr = FIXTURE_GROUPS.find(g => g.id === state.selectedGroupId) || FIXTURE_GROUPS[0];
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">${gr.name}</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${gr.members.length} a’zo ${gr.sharedDevice ? '· Bitta qurilma qo‘llab-quvvatlanadi' : ''}</div>
+            <div class="meta-chips" style="margin:0;">
+              ${gr.members.map(m => `<span class="meta-chip">${m}</span>`).join('')}
+            </div>
+          </div>
+          <div class="section-head"><h3 class="section-title">Avvalgi o‘yinlar</h3></div>
+          <div class="grouped-list" style="margin-bottom:18px;">
+            ${gr.pastGames.map(pg => `<div class="list-row"><div class="row-main">${pg}</div></div>`).join('')}
+          </div>
+          <button class="btn-primary" onclick="state.room.playerLimit=Math.max(4,${gr.members.length});navigate('catalog', { mode: 'friends', context: 'friends' });">Guruh bilan o‘yin boshlash</button>
+        </div>`;
+    }
+
+    function renderSuggestions() {
+      const badgeClass = s => s === 'Tasdiqlandi' ? 'badge-ok' : (s === 'Rad etildi' ? 'badge-err' : (s === 'Ko‘rib chiqilmoqda' ? 'badge-warn' : 'badge-neutral'));
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">O‘yin takliflari</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <label class="field-label">Yangi o‘yin g‘oyasi</label>
+            <input class="text-input" id="suggTitle" placeholder="O‘yin nomi" value="${state.suggDraftTitle}" style="margin-bottom:8px;" />
+            <textarea class="text-area" id="suggDesc" placeholder="Qisqa tavsif..." style="min-height:66px;margin-bottom:10px;">${state.suggDraftDesc}</textarea>
+            <button class="btn-primary" style="height:44px;font-size:14px;" onclick="submitSuggestion()">Taklif yuborish</button>
+          </div>
+          <div class="section-head" style="margin-top:6px;"><h3 class="section-title">Jamoa takliflari</h3></div>
+          <div class="grouped-list">
+            ${state.suggestions.map(s => `
+              <div class="list-row" style="align-items:flex-start;">
+                <div class="row-main">
+                  <div class="row-title" style="white-space:normal;">${s.title}</div>
+                  <div class="row-sub" style="margin-bottom:6px;">${s.desc}</div>
+                  <span class="badge ${badgeClass(s.status)}">${s.status}</span>
+                </div>
+                <button class="pill-sm tabular" style="gap:4px;${s.voted ? 'background:var(--accent);color:var(--accent-ink);' : ''}" onclick="toggleVote('${s.id}')">${ICONS.upvote} ${s.votes}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderSettings() {
+      const st = state.settings;
+      return `
+        <div class="screen-enter">
+          <div class="sub-nav">
+            <button class="icon-circle-btn" onclick="goBack()">${ICONS.back}</button>
+            <div class="sub-nav-title">Sozlamalar</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="grouped-list" style="margin-bottom:14px;">
+            <div class="list-row">
+              <div class="row-main"><div class="row-title">Ovoz effektlari</div></div>
+              <button class="toggle ${st.sound ? 'on' : ''}" onclick="state.settings.sound=!state.settings.sound;render();"></button>
+            </div>
+            <div class="list-row">
+              <div class="row-main"><div class="row-title">Bildirishnomalar</div></div>
+              <button class="toggle ${st.notifications ? 'on' : ''}" onclick="state.settings.notifications=!state.settings.notifications;render();"></button>
+            </div>
+            <div class="list-row">
+              <div class="row-main"><div class="row-title">Kamroq animatsiya</div></div>
+              <button class="toggle ${st.reducedMotion ? 'on' : ''}" onclick="state.settings.reducedMotion=!state.settings.reducedMotion;render();"></button>
+            </div>
+            <div class="list-row">
+              <div class="row-main"><div class="row-title">Maxfiy profil</div><div class="row-sub">Faqat do‘stlar statistikani ko‘radi</div></div>
+              <button class="toggle ${st.privateProfile ? 'on' : ''}" onclick="state.settings.privateProfile=!state.settings.privateProfile;render();"></button>
+            </div>
+          </div>
+          <div class="grouped-list">
+            <div class="list-row"><div class="row-main"><div class="row-title">Til</div><div class="row-sub">O‘zbekcha (asosiy) · RU/EN keyinroq</div></div></div>
+            <button class="list-row" onclick="showToast('Qo‘llab-quvvatlash: @bizbir_support (demo)')"><div class="row-main"><div class="row-title">Qo‘llab-quvvatlash</div></div>${ICONS.chevron}</button>
+          </div>
+        </div>`;
+    }
+
+    /* =====================================================================
+       9. SHEETS (Play Mode Selector, Filters, Detailed Rules, Report, etc.)
+    ===================================================================== */
+    function renderSheet() {
+      const slot = document.getElementById('sheetSlot');
+      if (!state.sheet) { slot.innerHTML = ''; return; }
+
+      if (state.sheet === 'mode') {
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">O‘yin rejimini tanlang</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();" aria-label="Yopish">${ICONS.close}</button>
+              </div>
+              <button class="mode-option" onclick="selectMode('friends')">
+                <div class="mode-badge">${ICONS.friends}</div>
+                <div class="row-main">
+                  <div class="mode-opt-title">Do‘stlar bilan</div>
+                  <div class="mode-opt-desc">Xona yarating va do‘stlaringizni taklif qiling.</div>
+                </div>
+                <span style="color:var(--text-dim);display:flex;">${ICONS.chevron}</span>
+              </button>
+              <button class="mode-option" onclick="selectMode('random')">
+                <div class="mode-badge">${ICONS.shuffle}</div>
+                <div class="row-main">
+                  <div class="mode-opt-title">Tasodifiy o‘yin</div>
+                  <div class="mode-opt-desc">Yangi o‘yinchilarni toping va birga o‘ynang.</div>
+                </div>
+                <span style="color:var(--text-dim);display:flex;">${ICONS.chevron}</span>
+              </button>
+              <button class="mode-option" onclick="selectMode('competitive')">
+                <div class="mode-badge">${ICONS.trophy}</div>
+                <div class="row-main">
+                  <div class="mode-opt-title">Raqobat</div>
+                  <div class="mode-opt-desc">Reyting uchun boshqa o‘yinchilar bilan bellashing.</div>
+                </div>
+                <span style="color:var(--text-dim);display:flex;">${ICONS.chevron}</span>
+              </button>
+              <button style="width:100%;height:42px;color:var(--text-muted);font-size:14.5px;font-weight:500;margin-top:4px;" onclick="state.sheet=null;renderSheet();">Bekor qilish</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.sheet === 'filters') {
+        const f = state.filters;
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">Filtrlar</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();">${ICONS.close}</button>
+              </div>
+              <label class="field-label">O‘yinchilar soni</label>
+              <div class="chips-scroll" style="margin:0 0 14px;padding:0;">
+                ${[null,2,4,6,8].map(n => `<button class="chip ${f.groupSize===n?'active':''}" onclick="state.filters.groupSize=${n};renderSheet();render();">${n?n+' o‘yinchi':'Barchasi'}</button>`).join('')}
+              </div>
+              <label class="field-label">Davomiyligi (maks.)</label>
+              <div class="chips-scroll" style="margin:0 0 14px;padding:0;">
+                ${[null,10,15,30].map(n => `<button class="chip ${f.maxDuration===n?'active':''}" onclick="state.filters.maxDuration=${n};renderSheet();render();">${n?n+' daqiqa':'Cheksiz'}</button>`).join('')}
+              </div>
+              <label class="field-label">Qurilma rejimi</label>
+              <div class="chips-scroll" style="margin:0 0 18px;padding:0;">
+                <button class="chip ${!f.deviceMode?'active':''}" onclick="state.filters.deviceMode=null;renderSheet();render();">Barchasi</button>
+                <button class="chip ${f.deviceMode==='multi'?'active':''}" onclick="state.filters.deviceMode='multi';renderSheet();render();">Ko‘p qurilmali</button>
+                <button class="chip ${f.deviceMode==='shared'?'active':''}" onclick="state.filters.deviceMode='shared';renderSheet();render();">Bitta qurilma</button>
+              </div>
+              <button class="btn-primary" style="height:48px;" onclick="state.sheet=null;render();">Natijalarni ko‘rish</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.sheet === 'rules') {
+        const g = getGame(state.selectedGameId);
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">${g.name} — Batafsil qoidalar</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();">${ICONS.close}</button>
+              </div>
+              <p style="font-size:14px;color:var(--text-muted);line-height:1.55;margin:0 0 16px;">${g.detailedRules}</p>
+              <button class="btn-primary" style="height:48px;" onclick="state.sheet=null;renderSheet();">Tushunarli</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.sheet === 'report') {
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">Xavfsizlik amallari</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();">${ICONS.close}</button>
+              </div>
+              <div class="grouped-list" style="margin-bottom:14px;">
+                <button class="list-row" onclick="state.sheet=null;renderSheet();showToast('Shikoyat qabul qilindi (demo)')"><div class="row-main">Shikoyat yuborish</div></button>
+                <button class="list-row" onclick="state.sheet=null;renderSheet();showToast('O‘yinchi bloklandi (demo)')"><div class="row-main" style="color:var(--danger);">O‘yinchini bloklash</div></button>
+              </div>
+              <button class="btn-secondary" style="height:44px;" onclick="state.sheet=null;renderSheet();">Bekor qilish</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.sheet === 'chess_draw') {
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">Durang taklif qilish</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();">${ICONS.close}</button>
+              </div>
+              <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px;">Demo rejimida raqib taklifni qabul qilishi mumkin.</p>
+              <div style="display:grid;gap:10px;">
+                <button class="btn-primary" style="height:48px;" onclick="state.sheet=null;finishGame({gameId:'chess',title:'Shaxmat',winner:'Durang',isRated:state.selectedMode==='competitive',delta:0,summary:'Tomonlar durangga kelishdi'});">Durang bilan yakunlash</button>
+                <button class="btn-secondary" style="height:44px;" onclick="state.sheet=null;renderSheet();">Davom etish</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.sheet === 'reviewer_menu') {
+        slot.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this){state.sheet=null;renderSheet();}">
+            <div class="sheet-panel">
+              <div class="grabber"></div>
+              <div class="sheet-header">
+                <h2 class="sheet-title">Prototip boshqaruvi</h2>
+                <button class="icon-circle-btn" style="width:34px;height:34px;" onclick="state.sheet=null;renderSheet();">${ICONS.close}</button>
+              </div>
+              <div class="grouped-list">
+                <button class="list-row" onclick="state.isNewUser=!state.isNewUser;state.sheet=null;render();"><div class="row-main">Foydalanuvchi turi</div><span class="badge badge-neutral">${state.isNewUser?'Yangi':'Qayta kirgan'}</span></button>
+                <button class="list-row" onclick="state.hasActiveGame=!state.hasActiveGame;state.sheet=null;render();"><div class="row-main">Home: Faol o‘yin</div><span class="badge badge-neutral">${state.hasActiveGame?'Bor':'Yo‘q'}</span></button>
+                <button class="list-row" onclick="state.sysState='offline';state.sheet=null;render();"><div class="row-main">Offline holatini ko‘rish</div></button>
+                <button class="list-row" onclick="state.sysState='normal';state.sheet=null;render();"><div class="row-main">Normal holatga qaytish</div></button>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderStickyFooter() {
+      const slot = document.getElementById('stickySlot');
+      const s = state.screen;
+
+      if (s === 'game_details') {
+        const g = getGame(state.selectedGameId);
+        slot.innerHTML = `
+          <div class="sticky-footer">
+            <button class="btn-primary" onclick="onGamePlayClick('${g.id}')">${ICONS.playSolid}<span>O‘yinni boshlash</span></button>
+            <button class="btn-secondary" onclick="state.sheet='rules';renderSheet();">Batafsil qoidalar</button>
+          </div>`;
+        return true;
+      }
+
+      if (s === 'room_settings') {
+        slot.innerHTML = `
+          <div class="sticky-footer">
+            <button class="btn-primary" onclick="createRoom()">Xona yaratish</button>
+          </div>`;
+        return true;
+      }
+
+      if (s === 'lobby') {
+        const blocked = state.room.lobbyState === 'host_unavailable' || state.room.lobbyState === 'expired';
+        slot.innerHTML = `
+          <div class="sticky-footer">
+            <button class="btn-primary" ${blocked ? 'disabled' : ''} onclick="launchGame('${state.room.gameId}')">${ICONS.playSolid}<span>O‘yinni boshlash</span></button>
+          </div>`;
+        return true;
+      }
+
+      if (s === 'matchmaking') {
+        const m = state.matchmaking;
+        if (m.status === 'prefs') {
+          slot.innerHTML = `<div class="sticky-footer"><button class="btn-primary" onclick="state.matchmaking.status='searching';startMatchmakingTimer();render();">Qidiruvni boshlash</button></div>`;
+        } else if (m.status === 'searching') {
+          slot.innerHTML = `<div class="sticky-footer"><button class="btn-secondary" onclick="clearTimers();state.matchmaking.status='prefs';render();">Qidiruvni bekor qilish</button></div>`;
+        } else if (m.status === 'timeout') {
+          slot.innerHTML = `<div class="sticky-footer"><button class="btn-primary" onclick="state.matchmaking.status='searching';startMatchmakingTimer();render();">Qayta urinish</button></div>`;
+        } else {
+          slot.innerHTML = `
+            <div class="sticky-footer">
+              <button class="btn-primary" onclick="launchGame('${m.gameId}')">Tasdiqlash va boshlash</button>
+              <button class="btn-secondary" onclick="state.matchmaking.status='prefs';render();">Chiqish</button>
+            </div>`;
+        }
+        return true;
+      }
+
+      if (s === 'play_imposter') {
+        const imp = state.imposter;
+        const map = {
+          role: { label: '1-signal raundiga o‘tish', next: () => { imp.phase = 'signal1'; } },
+          signal1: { label: 'Javobni yuborish', next: () => { const el = document.getElementById('impAnswer'); if (el) imp.ans1 = el.value.trim(); imp.phase = 'waiting1'; } },
+          waiting1: { label: '2-signal raundini boshlash', next: () => { imp.phase = 'signal2'; } },
+          signal2: { label: 'Muhokamaga o‘tish', next: () => { const el = document.getElementById('impAnswer'); if (el) imp.ans2 = el.value.trim(); imp.phase = 'discussion'; } },
+          discussion: { label: 'Ovoz berishga o‘tish', next: () => { imp.phase = 'voting'; } },
+          voting: { label: 'Ovozni tasdiqlash', next: () => { finishGame({ gameId: 'imposter', title: 'Imposter', winner: imp.vote === 'Abdulaziz' ? 'Tinch o‘yinchilar' : 'Imposter', isRated: state.selectedMode === 'competitive', delta: state.selectedMode === 'competitive' ? 25 : 0, summary: 'Yashirin o‘yinchi: Abdulaziz (demo).' }); } },
+          tiebreak: { label: 'Qayta ovozni tasdiqlash', next: () => { finishGame({ gameId: 'imposter', title: 'Imposter', winner: imp.vote === 'Abdulaziz' ? 'Tinch o‘yinchilar' : 'Imposter', isRated: state.selectedMode === 'competitive', delta: state.selectedMode === 'competitive' ? 20 : 0, summary: 'Tie-break natijasiga ko‘ra aniqlandi.' }); } }
+        };
+        const cfg = map[imp.phase];
+        window._impNext = () => { cfg.next(); render(); };
+        slot.innerHTML = `<div class="sticky-footer"><button class="btn-primary" onclick="window._impNext()">${cfg.label}</button></div>`;
+        return true;
+      }
+
+      if (s === 'play_wyr') {
+        slot.innerHTML = `<div class="sticky-footer"><button class="btn-primary" onclick="nextWYR()">${state.wyr.idx + 1 < WYR_PROMPTS.length ? 'Keyingi savol' : 'Natijalarni ko‘rish'}</button></div>`;
+        return true;
+      }
+
+      if (s === 'play_most_likely') {
+        slot.innerHTML = `<div class="sticky-footer"><button class="btn-primary" onclick="nextMostLikely()">${state.mostLikely.idx + 1 < MOST_LIKELY_PROMPTS.length ? 'Keyingi savol' : 'Natijalarni ko‘rish'}</button></div>`;
+        return true;
+      }
+
+      if (s === 'results') {
+        const res = state.lastResult || { gameId: 'imposter' };
+        slot.innerHTML = `
+          <div class="sticky-footer">
+            <button class="btn-primary" onclick="launchGame('${res.gameId}')">Qayta o‘ynash</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn-secondary" style="height:44px;font-size:13.5px;" onclick="copyText('BIZBIR — ${res.title}: ${res.winner}')">${ICONS.share} Ulashish</button>
+              <button class="btn-secondary" style="height:44px;font-size:13.5px;" onclick="goTab('home')">Bosh sahifa</button>
+            </div>
+          </div>`;
+        return true;
+      }
+
+      slot.innerHTML = '';
+      return false;
+    }
+
+    /* =====================================================================
+       10. ACTION HANDLERS
+    ===================================================================== */
+    function openModeSheet() {
+      state.sheet = 'mode';
+      renderSheet();
+    }
+
+    function selectMode(mode) {
+      state.selectedMode = mode;
+      state.sheet = null;
+      navigate('catalog', { mode, context: mode });
+    }
+
+    function openGameDetails(gameId) {
+      navigate('game_details', { gameId });
+    }
+
+    function onGamePlayClick(gameId) {
+      state.selectedGameId = gameId;
+      if (!state.selectedMode) {
+        state.sheet = 'mode';
+        renderSheet();
+        return;
+      }
+      if (state.selectedMode === 'friends') {
+        navigate('room_settings', { gameId });
+      } else {
+        state.matchmaking.gameId = gameId;
+        state.matchmaking.status = 'prefs';
+        navigate('matchmaking', { gameId });
+      }
+    }
+
+    function createRoom() {
+      state.room.lobbyState = 'waiting';
+      state.room.code = `${getGame(state.selectedGameId).name.toUpperCase().slice(0, 6)}-${Math.floor(100 + Math.random() * 899)}`;
+      navigate('lobby');
+    }
+
+    function inviteDemoFriend() {
+      if (state.room.participants.length >= state.room.playerLimit) {
+        state.room.lobbyState = 'full';
+        showToast('Xona to‘lgan');
+        render();
+        return;
+      }
+      const next = DEMO_PLAYERS.find(n => !state.room.participants.some(p => p.name === n));
+      if (next) state.room.participants.push({ name: next, isHost: false, ready: true, connected: true });
+      render();
+    }
+
+    function toggleMyReady() {
+      const me = state.room.participants.find(p => p.name === 'Abdulaziz');
+      if (me) me.ready = !me.ready;
+      render();
+    }
+
+    function nextWYR() {
+      if (state.wyr.idx + 1 < WYR_PROMPTS.length) {
+        state.wyr.idx++; state.wyr.picked = null; render();
+      } else {
+        finishGame({ gameId: 'would_you_rather', title: 'Qaysi birini tanlaysan?', winner: 'Davra yakunlandi', isRated: false, delta: 0, summary: 'Barcha savollar ko‘rib chiqildi.' });
+      }
+    }
+
+    function nextMostLikely() {
+      if (state.mostLikely.idx + 1 < MOST_LIKELY_PROMPTS.length) {
+        state.mostLikely.idx++; state.mostLikely.picked = null; render();
+      } else {
+        finishGame({ gameId: 'most_likely', title: 'Kim ko‘proq?', winner: 'Davra yakunlandi', isRated: false, delta: 0, summary: 'Ovozlar natijasi umumlashtirildi.' });
+      }
+    }
+
+    function submitSuggestion() {
+      const t = (document.getElementById('suggTitle')?.value || '').trim();
+      const d = (document.getElementById('suggDesc')?.value || '').trim();
+      if (!t) { showToast('O‘yin nomini kiriting'); return; }
+      state.suggestions.unshift({ id: 's_' + Date.now(), title: t, desc: d || 'Yangi jamoaviy o‘yin g‘oyasi.', status: 'Yuborildi', votes: 1, voted: true });
+      state.suggDraftTitle = ''; state.suggDraftDesc = '';
+      showToast('Taklif yuborildi');
+      render();
+    }
+
+    function toggleVote(id) {
+      const item = state.suggestions.find(s => s.id === id);
+      if (!item) return;
+      item.voted = !item.voted;
+      item.votes += item.voted ? 1 : -1;
+      render();
+    }
+
+    /* =====================================================================
+       11. MASTER RENDER LOOP
+    ===================================================================== */
+    function renderTabBar() {
+      const tabBar = document.getElementById('tabBar');
+      const showTabs = ['home', 'catalog', 'leaderboard', 'profile'].includes(state.screen) && state.catalogContext === 'browse';
+      tabBar.classList.toggle('hidden', !showTabs);
+
+      const tabs = [
+        { id: 'home', label: 'Bosh sahifa', icon: ICONS.home },
+        { id: 'games', label: 'O‘yinlar', icon: ICONS.games },
+        { id: 'play', label: 'O‘ynash', icon: ICONS.play },
+        { id: 'rank', label: 'Reyting', icon: ICONS.rank },
+        { id: 'profile', label: 'Profil', icon: ICONS.profile }
+      ];
+
+      tabBar.innerHTML = tabs.map(t => `
+        <button class="tab-item ${state.activeTab === t.id ? 'active' : ''}" onclick="goTab('${t.id}')">
+          ${t.icon}
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+      return showTabs;
+    }
+
+    function renderToast() {
+      const slot = document.getElementById('toastSlot');
+      slot.innerHTML = state.toast ? `<div class="toast"><span class="dot dot-green"></span>${state.toast}</div>` : '';
+    }
+
+    function renderInspector() {
+      document.getElementById('inspUserBtns').innerHTML = `
+        <button class="insp-btn ${!state.isNewUser ? 'active' : ''}" onclick="state.isNewUser=false;render();">Qayta kirgan</button>
+        <button class="insp-btn ${state.isNewUser ? 'active' : ''}" onclick="state.isNewUser=true;render();">Yangi (Cold start)</button>`;
+
+      document.getElementById('inspActiveBtns').innerHTML = `
+        <button class="insp-btn ${state.hasActiveGame ? 'active' : ''}" onclick="state.hasActiveGame=true;render();">Bor</button>
+        <button class="insp-btn ${!state.hasActiveGame ? 'active' : ''}" onclick="state.hasActiveGame=false;render();">Yo‘q</button>`;
+
+      const sysList = [
+        ['normal', 'Normal'], ['loading', 'Loading'], ['rec_error', 'Rec fallback'],
+        ['empty', 'Empty'], ['offline', 'Offline'], ['reconnecting', 'Reconnect'],
+        ['error', 'Error'], ['invalid_invite', 'Bad invite'], ['expired_room', 'Expired'],
+        ['room_full', 'Room full'], ['game_cancelled', 'Cancelled'], ['matchmaking_timeout', 'MM Timeout']
+      ];
+      document.getElementById('inspSysBtns').innerHTML = sysList.map(([k, lbl]) =>
+        `<button class="insp-btn ${state.sysState === k ? 'active' : ''}" onclick="state.sysState='${k}';render();">${lbl}</button>`
+      ).join('');
+
+      document.getElementById('inspJumpBtns').innerHTML = `
+        <button class="insp-btn" onclick="goTab('home')">Home</button>
+        <button class="insp-btn" onclick="openModeSheet()">Mode Sheet</button>
+        <button class="insp-btn" onclick="goTab('games')">Catalog</button>
+        <button class="insp-btn" onclick="navigate('game_details',{gameId:'imposter',mode:'friends'})">Imposter Info</button>
+        <button class="insp-btn" onclick="launchGame('imposter')">Imposter Demo</button>
+        <button class="insp-btn" onclick="launchGame('chess')">Shaxmat</button>
+        <button class="insp-btn" onclick="navigate('groups')">Guruhlar</button>
+        <button class="insp-btn" onclick="navigate('suggestions')">Takliflar</button>`;
+
+      document.getElementById('inspStateSummary').textContent =
+        `Ekran: ${state.screen} · Rejim: ${state.selectedMode || 'yo‘q'} · O‘yin: ${state.selectedGameId} · Holat: ${state.sysState}`;
+    }
+
+    function render() {
+      const vp = document.getElementById('viewport');
+      const showSys = state.sysState !== 'normal' && state.sysState !== 'rec_error';
+
+      let html = '';
+      if (showSys) {
+        html = renderSystemState(state.sysState);
+      } else {
+        switch (state.screen) {
+          case 'home': html = renderHome(); break;
+          case 'catalog': html = renderCatalog(); break;
+          case 'game_details': html = renderGameDetails(); break;
+          case 'room_settings': html = renderRoomSettings(); break;
+          case 'lobby': html = renderLobby(); break;
+          case 'matchmaking': html = renderMatchmaking(); break;
+          case 'play_imposter': html = renderImposter(); break;
+          case 'play_alias': html = renderAlias(); break;
+          case 'play_wyr': html = renderWYR(); break;
+          case 'play_most_likely': html = renderMostLikely(); break;
+          case 'play_chess': html = renderChess(); break;
+          case 'results': html = renderResults(); break;
+          case 'leaderboard': html = renderLeaderboard(); break;
+          case 'profile': html = renderProfile(); break;
+          case 'groups': html = renderGroups(); break;
+          case 'group_detail': html = renderGroupDetail(); break;
+          case 'suggestions': html = renderSuggestions(); break;
+          case 'settings': html = renderSettings(); break;
+          default: html = renderHome();
+        }
+      }
+
+      vp.innerHTML = html;
+      const showTabs = renderTabBar();
+      const hasSticky = showSys ? false : renderStickyFooter();
+
+      vp.classList.toggle('no-tabs', !showTabs && !hasSticky);
+      vp.classList.toggle('has-sticky', hasSticky);
+
+      renderSheet();
+      renderToast();
+      renderInspector();
+
+      // Bind live search input without losing focus
+      const searchEl = document.getElementById('catalogSearch');
+      if (searchEl) {
+        searchEl.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const newEl = document.getElementById('catalogSearch');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(pos, pos); }
+        });
+      }
+    }
+
+    document.getElementById('tgCloseBtn').addEventListener('click', () => {
+      state.sysState = 'normal';
+      goTab('home');
+      showToast('Bosh sahifaga qaytildi');
+    });
+
+    document.getElementById('tgMenuBtn').addEventListener('click', () => {
+      state.sheet = 'reviewer_menu';
+      renderSheet();
+    });
+
+    // Boot app
+    render();
+  </script>
+</body>
+</html>
