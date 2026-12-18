@@ -20,3 +20,6 @@ No actual runtime or screenshot proof. Initial recommendations use editorial ord
 
 ## Subsequent verified work
 CR-003, D01 and D02 supersede initial NOT RUN statements for npm/typecheck/build/CI browser and screenshots. D01 uses URL-derived navigation, source state, focus and reliable role-based tests; D02 consults official Motion docs and centralizes policy, duration and reduced motion. Run 50317616087: 10 unit + 8 browser PASS; 9 screenshots inspected. Playwright CLI source and test/attachment refs reviewed; interactive CLI session not executed. UI/UX Pro Max Python scripts and Supabase skill remain deferred. Physical Telegram devices, assistive tech and subjective animation review not claimed.
+
+## D03 and D04
+D03: frontend-design, UX Pro Max static references and web guidelines applied to semantic CSS tokens/contrast/touch. Resolved declaration equality and 9 exact image matches; 320/390/430 tests. D04: Vercel composition explicit variants and semantic controls, UX touch and web guideline focus; 10 unit/10 E2E and 9 exact image matches. UI/UX Python search, interactive Playwright CLI and physical Telegram/AT remain not run. No third-party skill code installed.

@@ -11,3 +11,6 @@ Goal: actual UI components, not a visual rebuild. Base: D03 (verified semantic t
 
 ## Acceptance
 Native semantics/labels and type, keyboard focus/pressed chips, disabled room capacity and form submit behavior; existing 9 screenshots and 320/390/430 checks. Reference-preserving normal-state geometry; keyboard focus and touch hover differences intentional. Physical device and AT review still pending.
+
+## Evidence
+Run 50319180630: typecheck/build, 10 unit and 10 E2E PASS. All nine JPEGs byte-identical to D03, role/type/keyboard focus/pressed control and full-room disabled test passed. Artifact 17237400660. Review pending; no merge. Component-specific pending and error handling intentionally deferred to real-state D10.
