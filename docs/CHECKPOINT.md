@@ -13,7 +13,7 @@ References: Home v0.3 locked; selector and frozen HTML preserved. Foundation CR-
 | GAME-001 portfolio | product/game-001-portfolio | docs/product/GAME-001.md | DIRECTION DECIDED; GDD pending |
 | G01 GDD | product/g01-gdd | docs/product/games/G01-CHOICE.md | SPEC SELECTED; implementation pending |
 | E01 session core | engine/session-core | docs/engine/SESSION-CORE.md | CI PASS; review pending |
-| E02 PostgreSQL API | engine/02-postgres-api | docs/engine/E02-POSTGRES-API.md | IMPLEMENTED; CI pending |
+| E02 PostgreSQL API | engine/02-postgres-api | docs/engine/E02-POSTGRES-API.md | CI PASS; review pending |
 | D06 catalog | design/06-catalog (planned) | Browse/context states, recommendation fallbacks and approved GDD metadata | AFTER GDD |
 
-Next: verify E02, then E03 realtime sync and gameplay UI; do not promote provisional game metadata. Follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
+Next: E03 realtime transport and client synchronization, then G01 gameplay UI; do not promote provisional game metadata. Follow docs/design/EXECUTION_OS.md, one branch per scope. Real Telegram device, accessibility and visual review remain pending. No final product claim, no gameplay engine integration, no real matchmaking, no production database or RE-001 implementation. Draft metadata and mode eligibility await GDD. Do not merge to main without review.
