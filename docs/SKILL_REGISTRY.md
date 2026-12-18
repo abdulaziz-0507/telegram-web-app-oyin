@@ -1,0 +1,26 @@
+# Skill discovery registry — initial shortlist
+
+Method: vercel-labs/skills find-skills instructions and skills.sh directory search. CLI installation/execution is not verified; candidates are discovery-only. Do not treat download counts, ratings or search snippets as security guarantees. Read full SKILL.md, dependency/reference files, and source license, pin a commit, audit and run a controlled benchmark before use.
+
+| Skill | Repository | Target | Status |
+|---|---|---|---|
+| frontend-design | anthropics/skills | Premium original design direction, refinement | DISCOVERED |
+| ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | Mobile UX audit and design system, do not override reference locks | DISCOVERED |
+| web-design-guidelines | vercel-labs/agent-skills | Accessibility and UI code audit | DISCOVERED |
+| vercel-react-best-practices | vercel-labs/agent-skills | React performance and code review | DISCOVERED |
+| vercel-composition-patterns | vercel-labs/agent-skills | Reusable composition and state architecture | DISCOVERED |
+| playwright-cli | microsoft/playwright-cli | Browser flow and visual regression review | DISCOVERED |
+| supabase-postgres-best-practices | supabase/agent-skills | PostgreSQL, RLS and schema | DISCOVERED |
+
+Source: https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md
+
+## Discovery commands for a controlled local environment
+```sh
+npx skills find frontend design mobile
+npx skills find react performance composition
+npx skills find motion animation
+npx skills find playwright browser testing
+npx skills find supabase postgres rls
+```
+
+Search results are not automatically installed. Motion uses official documentation initially; a third-party motion skill is not selected until verified.
