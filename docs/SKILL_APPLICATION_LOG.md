@@ -17,3 +17,6 @@ Palette: background #0A0A0C; surface #141417; elevated #1D1D22; text #F5F5F7; se
 
 ## Known limitations
 No actual runtime or screenshot proof. Initial recommendations use editorial order and local game history, not full RE-001. Room creation and ready validation are local; launching game sessions is still pending. Random/competitive screens explicitly state they are not implemented. The new React app is not a full replacement for the frozen HTML.
+
+## Subsequent verified work
+CR-003, D01 and D02 supersede initial NOT RUN statements for npm/typecheck/build/CI browser and screenshots. D01 uses URL-derived navigation, source state, focus and reliable role-based tests; D02 consults official Motion docs and centralizes policy, duration and reduced motion. Run 50317616087: 10 unit + 8 browser PASS; 9 screenshots inspected. Playwright CLI source and test/attachment refs reviewed; interactive CLI session not executed. UI/UX Pro Max Python scripts and Supabase skill remain deferred. Physical Telegram devices, assistive tech and subjective animation review not claimed.

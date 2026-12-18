@@ -2,6 +2,11 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test'
 
 async function capture(page: Page, info: TestInfo, label: string) {
   await page.locator('main').waitFor()
+  await expect(page.locator('[data-route-surface]')).toHaveCSS('opacity','1')
+  if(await page.locator('.sheet-panel').count()){
+    await expect(page.locator('.sheet-panel')).toHaveCSS('opacity','1')
+    await page.waitForFunction(()=>{const el=document.querySelector('.sheet-panel');if(!el)return true;const t=getComputedStyle(el).transform;return t==='none'||Math.abs(new DOMMatrix(t).m42)<.5})
+  }
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all(Array.from(document.images, image => image.decode().catch(() => undefined))) })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   const jpeg = await page.screenshot({ path: info.outputPath(label + '.jpg'), type: 'jpeg', quality: 42, animations: 'disabled', scale: 'css' })

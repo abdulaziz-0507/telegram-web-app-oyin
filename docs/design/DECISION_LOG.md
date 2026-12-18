@@ -7,7 +7,7 @@
 | NAV-001 | Five root tabs, Play opens sheet not a route; contextual/task screens hide root nav | REFERENCE LOCKED | frozen HTML, CR-003 |
 | NAV-002 | Explicit internal back targets retain catalog search/filter and entry context; safe direct-link fallback | IMPLEMENTED / CI PASS | run 50317073384; review pending |
 | NAV-003 | Route changes focus main and reset scroll; query edits do not remount/focus reset | IMPLEMENTED / CI PASS | run 50317073384; review pending |
-| MOT-001 | Motion tokens and transition directions derived from navigation; reduced motion must eliminate decorative transforms | PLANNED | design/02-motion |
+| MOT-001 | Motion tokens and transition directions derived from navigation; reduced motion must eliminate decorative transforms | IMPLEMENTED / CI PASS | run 50317616087; review pending |
 | ERR-001 | Real error/empty/loading state families with recovery actions, no simulated real metrics | PLANNED | design/10-feedback-errors |
 | ART-001 | Preserve current assets until game-specific visual direction is approved | LOCKED | frozen prototype |
 

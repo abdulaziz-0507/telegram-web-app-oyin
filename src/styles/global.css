@@ -60,3 +60,12 @@
 .mode-option .row-main strong{font-weight:650}
 .sheet-panel>.secondary:last-child{background:transparent;border-color:transparent;color:var(--text-muted);font-weight:500}
 @media(max-width:360px){.detail-actions,.room-actions{padding-inline:12px}.sub-page-head h1{font-size:17px}}
+
+/* CR-D02 — motion is a state cue, not a layout effect. */
+:root{--motion-press:100ms}
+.tab{position:relative;isolation:isolate}
+.tab.active{background:transparent}
+.tab-indicator{position:absolute;inset:0;border-radius:20px;background:var(--pressed);z-index:0;pointer-events:none}
+.tab>svg,.tab>span:not(.tab-indicator){position:relative;z-index:1}
+.primary,.secondary,.icon-btn,.quick-mode,.game-card,.list-row,.chip,.tab,.mode-option{transition:background-color var(--motion-press) ease,border-color var(--motion-press) ease,color var(--motion-press) ease,opacity var(--motion-press) ease}
+[data-motion=reduced] *,[data-motion=reduced] *::before,[data-motion=reduced] *::after{animation-duration:0ms!important;transition-duration:0ms!important;scroll-behavior:auto!important}
