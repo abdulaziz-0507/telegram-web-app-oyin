@@ -1,0 +1,25 @@
+# BIZBIR — branch-specific design work packets
+
+These are staged goals and acceptance criteria, not pre-approved new visuals. Every branch reads the accepted predecessor's real screenshots and source, records selected/rejected options, uses only relevant reviewed skills, implements its own scope and waits for test/visual gate. Reference holds; no main merge without review.
+
+| Branch | Intended outcome and work | Skill rule to apply | Acceptance |
+|---|---|---|---|
+| D03 foundations | Semantic color/type/spacing/radius/elevation, focus, safe-area source | Frontend intentional brand; UX contrast/touch; web guidelines | Existing visual values, contrast and 320/390/430 checks |
+| D04 components | Button, icon control, row, card, chip, form, empty state variants; rest/pressed/disabled/focus/pending (pending only where action exists) | Composition explicit variants; React state derivation; UX touch and consistency | Component state matrix, semantic controls, no invented features |
+| D05 home | Returning/new user, real room/history, cold-start and no-data hierarchy | Frontend hierarchy and UX discoverability | One dominant action, truthful data, 3 viewports |
+| D06 catalog | Browse/friends/random/competitive context; search, filters, no match, recommendation fallback | UX filter reflow; React URL state | Mode and query matrix; no unapproved metadata |
+| D07 game details | Individual game art, practical rules, readable metadata, pinned actions | Frontend game-specific character; web guideline fixed controls | Short/long rules scroll; safe footer visible; no fake gameplay |
+| D08 overlays | Sheet, dialog, confirmation, toast; opening/dismissal, nested modal prevention, focus restoration | Native semantics; Motion reduced preference; UX clear exits | Escape/backdrop/drag; no keyboard/focus trap regressions |
+| D09 room lobby | Form validation, limit, waiting, full, ready, disconnect, host lost, expired; local vs real clear | Composition explicit state variants; UX recovery | Deterministic fixture matrix, no duplicate creation, truthful invite state |
+| D10 feedback-errors | Design families: loading skeleton for known geometry, pending control, empty, offline/reconnecting, recoverable error, retry, invalid/expired links, capacity, lost host, cancelled match; text with icon as appropriate; no color-only meaning | UX error recovery, web guidelines aria-live and inline validation | Simulated error only in test fixtures, real state-driven copy and retry; no false success |
+| D11 profile/rank | History/profile/settings, distinct skill/activity, loading/empty/error | Frontend data hierarchy; UX preference clarity | No fabricated rank or user counts; real empty/known data |
+| D12 game art | Original thumbnails and hero per game, consistent crop/aspect/contrast; asset inventory, rights, optimized variants | Frontend purposeful individual style; image generation or user-owned assets | Approval for each art direction; image and text legibility |
+| D13 accessibility | Focus order, semantic headings, names, text resize, contrast, target sizes, non-color signals, assistive tech | Web guidelines and UX accessibility priority | Automated checks + manual keyboard; report AT gaps |
+| D14 Telegram responsive | Host viewport, safe-area, keyboard, BackButton, orientation, dark theme reconciliation | Official Telegram Mini App documentation; platform capability check | Physical host/browser test when available; browser fallback |
+| D15 performance | Bundle size, lazy chunks, images, motion cost, measured web vitals | React best practices, measured profiling | Baseline and after, no behavior regression |
+| D16 gameplay UX | Shared session UI then each game's role/turn/timer/vote/reveal/result; GDD gate first | Composition state-specific screens and algorithm-first logic | Per-game branch; deterministic session/score + UI transitions; no fake online play |
+| D17 recommendations | Cold-start/personalized/fallback, group/mode eligibility, game suggestions; RE-001 technical research separate | UX honest recommendation states; data model and algorithm | Real event-based scoring and abuse tests; no artificial trends |
+| D18 final regression | Full screen/flow/state matrix, baseline freeze and production readiness review | Playwright, UX/web guidelines | Evidence links and explicit unresolved risks; no unapproved merge |
+
+## Technology selection policy
+Use the best fit per responsibility, not an arbitrary language count: React/TypeScript for existing frontend and typed game contracts; native CSS/Tailwind integration for tokens and styling; Motion for UI interaction; Playwright/Vitest for verification. Consider PostgreSQL/SQL + RLS (Supabase) for authoritative data; Python for offline analytics/recommendation research and reproducible benchmarks; server-side TypeScript, Go or Rust only after transport, latency, security and operational requirements demonstrate a need. No speculative frameworks, duplicate runtimes or dependency churn in design branches. Select/pin new libraries and verify licensing, maintenance, bundle/cost and integration at the relevant gate.
